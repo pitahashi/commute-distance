@@ -2,13 +2,14 @@
   box-sizing: border-box;
 }
 :root {
-  --green: #008867;
+  --green: #00755a;
   --dark: #182833;
-  --gray: #62717b;
+  --gray: #54636c;
   --border: #e3e8ea;
   --panel: 338px;
   --gap: 16px;
-  --shadow: 0 3px 15px #213b4819, 0 1px 4px #213b4812;
+  --control-border: #aebbbf;
+  --map-outline: 0 0 0 1px #18283345;
 }
 body {
   margin: 0;
@@ -22,6 +23,7 @@ body {
     'Yu Gothic UI',
     Meiryo,
     sans-serif;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
 }
 [hidden] {
@@ -88,7 +90,7 @@ header {
 }
 h1 {
   font-size: 19px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.02em;
   margin: 0 auto 0 0;
 }
@@ -96,7 +98,7 @@ header button,
 .primary,
 .secondary {
   padding: 11px 17px;
-  border-radius: 9px;
+  border-radius: 3px;
   line-height: 20px;
 }
 #help {
@@ -166,14 +168,13 @@ nav button.active {
   position: relative;
 }
 label {
-  font-weight: 650;
+  font-weight: 500;
   cursor: pointer;
 }
 .entry {
   margin-top: 9px;
-  border: 1px solid #ced7da;
-  box-shadow: 0 1px 3px #24372d08;
-  border-radius: 6px;
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
   height: 48px;
   padding-left: 13px;
   gap: 10px;
@@ -194,15 +195,15 @@ label {
 }
 .entry:focus-within {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px #00886713;
+  outline: 1px solid var(--green);
 }
 .entry button,
 #close,
 #swap {
   width: 40px;
   height: 38px;
-  color: #849099;
-  border-radius: 12px;
+  color: var(--gray);
+  border-radius: 2px;
 }
 .entry button svg {
   width: 17px;
@@ -212,8 +213,8 @@ label {
   position: absolute;
   z-index: 4;
   background: white;
-  border-radius: 6px;
-  box-shadow: var(--shadow);
+  border-radius: 3px;
+  box-shadow: var(--map-outline);
   padding: 6px;
 }
 .suggest {
@@ -252,7 +253,6 @@ label {
   width: 100%;
   display: block;
   margin: 4px 0 8px;
-  border-radius: 8px;
   height: 32px;
   cursor: pointer;
   background: linear-gradient(90deg, var(--green) var(--fill), #e4e9eb var(--fill)) center/100% 4px
@@ -265,7 +265,6 @@ label {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  box-shadow: 0 1px 4px #152e3550;
 }
 #presets {
   gap: 7px;
@@ -275,7 +274,7 @@ label {
   flex: 1;
   height: 33px;
   color: #4c5a64;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid transparent;
   font-weight: 500;
 }
 #presets button.active {
@@ -284,7 +283,7 @@ label {
   font-weight: bold;
 }
 .secondary {
-  background: #e7f7f1;
+  background: white;
   border: 1px solid var(--green);
   color: var(--green);
   font-weight: bold;
@@ -322,7 +321,7 @@ h2 {
 .switch i {
   width: 33px;
   height: 19px;
-  background: #cdd5da;
+  background: #97a4ac;
   border-radius: 20px;
   padding: 3px;
 }
@@ -333,7 +332,6 @@ h2 {
   height: 13px;
   border-radius: 20px;
   background: white;
-  box-shadow: 0 1px 3px #0001;
 }
 .switch input:checked + i {
   background: var(--green);
@@ -354,7 +352,7 @@ h2 {
   padding: 15px 0;
   margin: 0 21px;
   width: calc(100% - 42px);
-  border-bottom: 1px solid #edf0f2;
+  border-bottom: 1px solid var(--border);
   text-align: left;
   gap: 6px;
 }
@@ -383,16 +381,15 @@ h2 {
   overflow-wrap: anywhere;
 }
 .lines i {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
+  width: 3px;
+  height: 1em;
 }
 .station .lines {
-  font-size: 11.5px;
+  font-size: 12px;
   gap: 7px;
 }
 .station svg {
-  color: #8c989f;
+  color: #78868e;
   width: 16px;
 }
 .distance {
@@ -433,14 +430,14 @@ h2 {
   text-align: center;
 }
 #pair .summary {
-  background: #eaf8f3;
-  border-radius: 13px;
+  border-bottom: 1px solid var(--border);
   padding: 16px;
   text-align: center;
-  font-weight: 600;
-  color: var(--green);
+  font-weight: 500;
+  color: var(--gray);
 }
 .summary b {
+  color: var(--dark);
   font-size: 32px;
   display: block;
 }
@@ -459,8 +456,8 @@ h2 {
 #tools > *,
 #options {
   background: white;
-  border-radius: 6px;
-  box-shadow: var(--shadow);
+  border-radius: 3px;
+  box-shadow: var(--map-outline);
 }
 #expand,
 #layers {
@@ -488,7 +485,7 @@ main.full aside {
 #tools button {
   width: 46px;
   height: 46px;
-  border-radius: 6px;
+  border-radius: 3px;
 }
 #center {
   margin-bottom: 12px;
@@ -516,9 +513,8 @@ dialog {
   width: min(410px, 93vw);
   color: inherit;
   border: 0;
-  box-shadow: var(--shadow);
   padding: 26px;
-  border-radius: 18px;
+  border-radius: 4px;
 }
 dialog::backdrop {
   background: #10273452;
@@ -552,8 +548,8 @@ article .lines {
 }
 article input {
   width: 100%;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
   padding: 10px;
 }
 @media (max-height: 780px), (max-width: 950px) {
@@ -602,7 +598,7 @@ article input {
 #notice {
   border-top: 1px solid var(--border);
   font-size: 11px;
-  color: #677780;
+  color: var(--gray);
   padding: 9px;
   font-weight: 400;
   margin-top: auto;
@@ -667,7 +663,7 @@ article input {
     width: 100%;
     height: var(--dock);
     border: none;
-    box-shadow: 0 -1px 6px #14281914;
+    box-shadow: 0 -1px 0 #18283333;
   }
   nav button {
     height: 44px;
@@ -815,7 +811,6 @@ article input {
   fill: currentColor;
   stroke: white;
   stroke-width: 1;
-  filter: drop-shadow(0 2px 3px #192f3c45);
 }
 .station-pin path + path {
   stroke-width: 2;
@@ -830,12 +825,8 @@ article input {
   transform: translateX(-50%);
   font: bold 16px/1.3 sans-serif;
   white-space: nowrap;
-  text-shadow:
-    -2px 0 white,
-    2px 0 white,
-    0 -2px white,
-    0 2px white,
-    0 0 4px white;
+  -webkit-text-stroke: 4px white;
+  paint-order: stroke fill;
 }
 .radius-handle:not([hidden]) {
   width: 42px;
@@ -852,18 +843,17 @@ article input {
   border: 3px solid var(--green);
   background: white;
   border-radius: 50%;
-  box-shadow: var(--shadow);
+  outline: 2px solid white;
 }
 .map-distance {
   pointer-events: none;
-  border-radius: 16px;
-  font:
-    bold 14px/20px Arial,
-    sans-serif;
-  padding: 5px 12px;
+  border: 1px solid var(--green);
+  border-radius: 2px;
+  font: bold 14px/20px Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 7px;
   background: white;
   color: var(--green);
-  box-shadow: var(--shadow);
   white-space: nowrap;
 }
 .map-error {
@@ -876,8 +866,8 @@ article input {
   font-size: 12px;
   color: var(--dark);
   background: white;
-  border-radius: 6px;
-  box-shadow: var(--shadow);
+  border-radius: 3px;
+  box-shadow: var(--map-outline);
 }
 .map-error button {
   display: inline-flex;

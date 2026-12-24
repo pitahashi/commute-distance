@@ -1,3 +1,4 @@
+import type { NextConfig } from 'next'
 import { createRequire } from 'node:module'
 import { copyFileSync } from 'node:fs'
 
@@ -8,8 +9,7 @@ copyFileSync(
   'public/maplibre-gl-worker.mjs',
 )
 
-/** @type {import('next').NextConfig} */
-const config = {
+const config: NextConfig = {
   adapterPath: require.resolve('@stayingupwind/adapter'),
   output: 'export',
   // Keep the Pages bootstrap in external chunks for script-src 'self'.

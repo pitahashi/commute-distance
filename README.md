@@ -8,7 +8,7 @@ Next.js の Pages Router と TypeScript で作った全国の駅を検索でき�
 
 - ブラウザから `https://tiles.openfreemap.org` にスタイル、ベクトルタイル、アイコン、文字のデータをリクエストします。配信元には IP アドレスや表示地域・ズームに対応するタイル番号が伝わります。検索語や共有条件は送信しません。
 - 地名は日本語を優先し、鉄道路線は地図データを使います。検索できる駅、距離円、駅間の直線はアプリ側で重ねます。駅名・鉄道路線・地名と施設名は右上のボタンで切り替えられます。
-- `next.config.mjs` で MapLibre の Worker を `public/` にコピーし、同一オリジンから配信します。
+- `next.config.ts` で MapLibre の Worker を `public/` にコピーし、同一オリジンから配信します。
 
 ## 開発
 
@@ -25,6 +25,7 @@ npm run dev
 
 ```sh
 npm run typecheck
+npm test
 npm audit
 npm run build
 npm run check
@@ -39,12 +40,14 @@ npm run preview
 
 ## ブラウザテスト
 
-Python 版 Playwright と Chromium（/usr/bin/chromium）を使用します。別の端末で `npm run preview` を起動してから次を実行します。ポート変更時は環境変数 `APP_URL` に接続先を指定します。テストでは実際の OpenFreeMap タイルの取得も確認します。
+TypeScript 版の Playwright で実際の OpenFreeMap タイル、検索・共有、スマートフォンのタッチ操作を確認します。事前に `npm run build` を実行します。
 
 ```sh
-python3 check.py
-python3 touch.py
+npx playwright install chromium
+npm run test:e2e
 ```
+
+テスト時は Upwind のプレビューがポート 3111 で自動起動します。既存のプレビューを使う場合は環境変数 `APP_URL` に接続先を指定します。インストール済みの Chromium を使う場合は `npx playwright install chromium` を省略し、`CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` のように実行します。画面の記録は `test-results/` に保存されます。
 
 ## 使い方
 
@@ -63,15 +66,15 @@ python3 touch.py
 
 ## データの更新
 
-ビルドには加工済みの `src/rail.json` を使います。データを更新するときは Python 3.10 以上で次を実行します。API キーや外部パッケージは不要です。
+ビルドには加工済みの `src/rail.json` を使います。データを更新するときは次のコマンドで Node.js から TypeScript を直接実行します。API キーは不要です。
 
 ```sh
 npm run data:update
-python3 -m unittest discover -s scripts
+npm test
 npm run build
 ```
 
-`scripts/update_data.py` は国土数値情報の ZIP の SHA-256 を照合し、ODPT の公開 API を路線と曜日ごとに取得します。空の応答、1,000件の取得上限、未対応の駅がある場合は出力前に停止します。国土数値情報の年度を変更する際は配布元・利用条件・ハッシュ値と駅コード、かな辞書、出典表示を再確認してください。通常ビルドや閲覧時には時刻表を再取得しません。
+`scripts/update-data.ts` は国土数値情報の ZIP の SHA-256 を照合し、ODPT の公開 API を路線と曜日ごとに取得します。空の応答、1,000件の取得上限、未対応の駅がある場合は出力前に停止します。国土数値情報の年度を変更する際は配布元・利用条件・ハッシュ値と駅コード、かな辞書、出典表示を再確認してください。通常ビルドや閲覧時には時刻表を再取得しません。
 
 ## ライセンス
 
@@ -81,6 +84,6 @@ npm run build
 
 地図には [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt)（BSD-3-Clause）を使います。背景地図のデータは [OpenStreetMap](https://www.openstreetmap.org/copyright)（ODbL）に由来します。地図上に OpenFreeMap、OpenMapTiles、OpenStreetMap のクレジットとリンクを表示しています。配信時にも出典表示を維持してください。
 
-Next.js と React は MIT、Upwind は MIT または Apache-2.0 です。TypeScript は Apache-2.0 です。依存パッケージ全体では BSD、ISC、LGPL などのライセンスも含まれます。バージョンと配布条件は package-lock.json と各パッケージのライセンスを参照してください。
+Next.js と React は MIT、Upwind は MIT または Apache-2.0 です。開発用の fflate は MIT、TypeScript と Playwright は Apache-2.0 です。依存パッケージ全体では BSD、ISC、LGPL などのライセンスも含まれます。バージョンと配布条件は package-lock.json と各パッケージのライセンスを参照してください。
 
 [Tabler Icons v3.34.1](https://github.com/tabler/tabler-icons/tree/v3.34.1/icons/outline) の SVG パスを `src/Icon.tsx` に同梱しています。地図の駅ピンには map-pin と train を組み合わせています。ファビコンにも train を使用しています。静的サイトにはライセンス文を `public/licenses.txt` として同梱しています。

@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { departures, midpoint, type Train } from './update-data.ts'
+import rail from '../src/rail.json' with { type: 'json' }
+import readings from '../src/readings.json' with { type: 'json' }
+
+test('national station groups and Toei service coverage', () => {
+  const stations = new Map(rail.stations.map((s) => [s.id, s]))
+  assert.equal(stations.size, rail.stations.length)
+  assert.equal(stations.size, 9046)
+  assert.equal(Object.keys(rail.services).length, 141)
+  assert.equal(stations.get('003700')?.name, '新宿')
+  assert.equal(stations.get('003766')?.name, '東京')
+  assert.equal(stations.get('003785')?.name, '東京')
+  for (const { id, lat, lon, lines } of stations.values()) {
+    assert.match(id, /^\d{6}$/)
+    assert.ok(lat > 24 && lat < 46 && lon > 122 && lon < 146)
+    assert.ok(lines.length && lines.every((i) => rail.lines[i]))
+  }
+  for (const [code, services] of Object.entries(rail.services)) {
+    for (const [index, counts] of Object.entries(services)) {
+      assert.ok(stations.get(code)?.lines.includes(Number(index)))
+      assert.equal(rail.lines[Number(index)][0], '東京都')
+      assert.ok(counts.morning <= counts.weekday)
+    }
+  }
+  for (const code of Object.keys(readings)) assert.ok(stations.has(code))
+})
+
+const route = 'odpt.Railway:Toei.Shinjuku'
+function train(id: string, time: string, origin = 'a', previous?: string[]): Train {
+  return {
+    'owl:sameAs': id,
+    'odpt:railway': route,
+    'odpt:operator': 'odpt.Operator:Toei',
+    'odpt:calendar': 'odpt.Calendar:Weekday',
+    'odpt:originStation': [origin],
+    'odpt:previousTrainTimetable': previous,
+    'odpt:trainTimetableObject': [{ 'odpt:departureTime': time, 'odpt:departureStation': 'a' }],
+  }
+}
+
+test('origin, continuation, weekday morning boundaries and weekend service', () => {
+  const trips = [
+    train('1', '07:00'),
+    train('2', '08:59'),
+    train('3', '09:00'),
+    train('4', '07:20', 'elsewhere'),
+    train('5', '08:30', 'a', ['other']),
+  ]
+  const counts = new Map([['a', { weekday: 0, morning: 0, saturday: 0, holiday: 0 }]])
+  departures(trips, route, 'Weekday', counts)
+  assert.deepEqual(counts.get('a'), { weekday: 3, morning: 2, saturday: 0, holiday: 0 })
+  for (const t of trips) t['odpt:calendar'] = 'odpt.Calendar:SaturdayHoliday'
+  departures(trips, route, 'SaturdayHoliday', counts)
+  assert.deepEqual(counts.get('a'), { weekday: 3, morning: 2, saturday: 3, holiday: 3 })
+})
+
+test('reject missing, truncated, duplicate and mismatched timetable responses', () => {
+  const trip = train('a', '07:30')
+  for (const trips of [
+    [],
+    Array.from({ length: 1000 }, (_, i) => train(String(i), '07:30')),
+    [trip, trip],
+  ]) {
+    assert.throws(() => departures(trips, route, 'Weekday', new Map()), /Invalid timetable/)
+  }
+  assert.throws(() => departures([trip], route, 'Holiday', new Map()), /Unexpected train/)
+  assert.throws(() => departures([trip], route, 'Weekday', new Map()), /Unknown departure/)
+})
+
+test('platform center accounts for uneven spacing', () => {
+  const [lon, lat] = midpoint([
+    [130, 35],
+    [131, 35],
+    [134, 35],
+  ])
+  assert.ok(Math.abs(lon - 132) < 1e-10 && Math.abs(lat - 35) < 1e-10)
+})

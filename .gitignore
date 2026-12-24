@@ -1,6 +1,4 @@
 /*.png
-__pycache__/
-.venv/
 node_modules/
 .next/
 .upwind/
@@ -15,3 +13,5 @@ next-env.d.ts
 .dev.vars*
 .npmrc
 /public/maplibre-gl-worker.mjs
+/test-results/
+/playwright-report/

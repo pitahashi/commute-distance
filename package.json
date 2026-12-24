@@ -17,6 +17,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/zen-kaku-gothic-new": "5.3.2",
     "maplibre-gl": "6.23.1",
     "next": "16.5.3",
     "react": "19.3.1",

@@ -47,7 +47,7 @@ export function StationField({ station, select, destination }: Props) {
           id={id}
           autoComplete="off"
           maxLength={60}
-          placeholder={destination ? '駅名を入力、または地図から選択' : '駅名を入力'}
+          placeholder={destination ? '駅名または地図から選択' : '駅名'}
           value={query ?? station?.label ?? ''}
           onFocus={(e) => {
             e.target.select()
@@ -105,7 +105,7 @@ export function StationField({ station, select, destination }: Props) {
             </button>
           ))
         ) : (
-          <div className="empty">登録駅が見つかりません</div>
+          <div className="empty">駅が見つかりません</div>
         )}
       </div>
     </div>

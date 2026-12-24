@@ -15,7 +15,7 @@ export type Station = Position & {
 
 export const timetableUpdated = rail.updated
 const services: Record<string, Record<string, Service>> = rail.services
-const aliases: Record<string, string[]> = readings
+const readingsById: Record<string, string[]> = readings
 const companies: Record<string, string> = {
   東京都: '都営',
   東京地下鉄: '東京メトロ',
@@ -43,23 +43,16 @@ const lines = rail.lines.map(([company, route]) => {
 })
 
 export const stations = new Map<string, Station>()
-const legacy = new Map<string, Station>()
 for (const row of rail.stations) {
   const routes = row.lines.map((index) => ({ ...lines[index], service: services[row.id]?.[index] }))
-  const [alias, kana] = aliases[row.id] ?? []
   const station: Station = {
     ...row,
     label: row.name.endsWith('駅') ? row.name : row.name + '駅',
-    kana: kana ?? '',
+    kana: readingsById[row.id]?.[1] ?? '',
     lines: routes,
     hasStarts: routes.some(({ service: s }) => s && s.weekday + s.saturday + s.holiday > 0),
   }
   stations.set(row.id, station)
-  if (alias) legacy.set(alias, station)
-}
-// Links created before the nationwide dataset used the station name alone.
-export function findStation(key: string) {
-  return stations.get(key) ?? legacy.get(key)
 }
 function normalize(text: string) {
   return text

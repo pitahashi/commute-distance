@@ -1,4 +1,5 @@
 import {
+  LngLatBounds,
   Map,
   Marker,
   ScaleControl,
@@ -44,6 +45,10 @@ function stationData(): FeatureCollection<Point> {
 }
 
 function localize(style: StyleSpecification) {
+  style['font-faces'] = {
+    'Zen Kaku Gothic New': '/zen-kaku-gothic-new-400.woff2',
+    'Zen Kaku Gothic New Bold': '/zen-kaku-gothic-new-700.woff2',
+  }
   // Hide highway shields and duplicate transit labels on the Liberty basemap.
   style.layers = style.layers.filter(
     (layer) => !layer.id.includes('shield') && layer.id !== 'poi_transit',
@@ -61,6 +66,7 @@ function localize(style: StyleSpecification) {
       }
     }
     if (layer.type !== 'symbol' || !layer.layout?.['text-field']) continue
+    layer.layout['text-font'] = ['Zen Kaku Gothic New']
     // Liberty also marks cities and towns with circles at low zoom.
     if (layer['source-layer'] === 'water_name') layer.minzoom = Math.max(8, layer.minzoom ?? 0)
     if (layer.id.startsWith('label_')) delete layer.layout['icon-image']
@@ -156,7 +162,9 @@ export function createMap(
   function fit() {
     const { origin: s, destination: d, pair, radius } = state
     if (pair && d) {
-      map.fitBounds([point(s), point(d)], {
+      // Passing a westbound trip as ordered corners would cross the antimeridian.
+      const bounds = new LngLatBounds().extend(point(s)).extend(point(d))
+      map.fitBounds(bounds, {
         padding: { left: 70, right: 70, top: 90, bottom: 70 },
         maxZoom: 16,
         duration: 0,
@@ -344,7 +352,7 @@ export function createMap(
       layout: {
         'text-field': ['get', 'name'],
         'symbol-sort-key': ['get', 'rank'],
-        'text-font': ['Noto Sans Bold'],
+        'text-font': ['Zen Kaku Gothic New Bold'],
         'text-padding': 12,
         'text-anchor': 'bottom',
         'text-offset': ['step', ['zoom'], ['literal', [0, 0.5]], 14, ['literal', [0, -0.55]]],

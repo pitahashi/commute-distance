@@ -1,4 +1,4 @@
-import { findStation, type Station, type Position } from './stations'
+import type { Station, Position } from './stations'
 
 export type Search = {
   origin: Station
@@ -6,31 +6,6 @@ export type Search = {
   radius: number
   pair: boolean
   starts: boolean
-}
-export function parseSearch(hash = ''): Search {
-  const params = new URLSearchParams(hash.replace(/^#/, ''))
-  const origin = findStation(params.get('from') ?? '') ?? findStation('新宿')!
-  const pair = params.get('mode') === 'pair'
-  const destination = findStation(params.get('to') ?? '')
-  const km = Number(params.get('km'))
-  return {
-    origin,
-    pair,
-    destination: pair && destination && destination !== origin ? destination : null,
-    radius: km >= 0.5 && km <= 20 ? Math.round(km * 2) / 2 : 5,
-    starts: params.get('starts') === '1',
-  }
-}
-
-export function shareLink({ origin, destination, pair, radius, starts }: Search) {
-  const hash = new URLSearchParams({
-    from: origin.id,
-    km: String(radius),
-    mode: pair ? 'pair' : 'range',
-    to: pair ? (destination?.id ?? '') : '',
-    starts: String(+starts),
-  })
-  return location.origin + location.pathname + '#' + hash
 }
 
 export const earthKm = 6371.0088

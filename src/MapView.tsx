@@ -33,7 +33,7 @@ export function MapView({ state, select, setRadius, full, expand }: Props) {
       .catch((error) => {
         if (cancelled) return
         console.error(error)
-        setProblem('地図を表示できません。通信環境とWebGLの設定をご確認ください。')
+        setProblem('地図を表示できません。通信環境とWebGLをご確認ください。')
       })
     return () => {
       cancelled = true
@@ -85,7 +85,7 @@ export function MapView({ state, select, setRadius, full, expand }: Props) {
         {(
           [
             ['rails', '鉄道路線'],
-            ['names', '駅名・駅の点'],
+            ['names', '駅名・位置'],
             ['places', '地名・施設名'],
           ] as const
         ).map(([key, label]) => (

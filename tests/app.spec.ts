@@ -38,14 +38,8 @@ async function center(locator: Locator) {
   if (!box) throw new Error('Missing map handle')
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
-async function share(page: Page) {
-  await page.locator('#share').click()
-  const url = await page.locator('article input').inputValue()
-  await page.locator('#close').click()
-  return url
-}
 
-test('OpenFreeMap tiles, attribution and shared conditions', async ({ page }, info) => {
+test('OpenFreeMap tiles, attribution and local fonts', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const tile = page.waitForResponse(
     (r) =>
@@ -53,17 +47,30 @@ test('OpenFreeMap tiles, attribution and shared conditions', async ({ page }, in
       r.url().startsWith('https://tiles.openfreemap.org/planet/') &&
       r.url().includes('.pbf'),
   )
-  await openMap(page, '/?ref=example')
+  await openMap(page)
   await tile
   await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('OpenStreetMap')
   await expect(page.locator('.map-error')).toHaveCount(0)
   await expect(page.locator('#logo svg path').first()).toBeAttached()
-  expect(await share(page)).not.toContain('ref=example')
+  await expect(page.locator('#share')).toHaveCount(0)
+  await page.evaluate(() => document.fonts.ready)
+  for (const selector of ['h1', '#origin', '.origin-pin span', '.map-distance', '#list .lines']) {
+    await expect(page.locator(selector).first()).toHaveCSS('font-family', /^"Zen Kaku Gothic New"/)
+  }
+  const weights = await page.evaluate(() =>
+    [...document.fonts]
+      .filter((f) => f.family.includes('Zen Kaku Gothic New') && f.status === 'loaded')
+      .map((f) => f.weight),
+  )
+  expect(weights.sort()).toEqual(['400', '700'])
   await expect(page.locator('#count')).toHaveText('100駅')
   await page.screenshot({ path: info.outputPath('screen.png') })
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('#sheet')).toBeVisible()
   await page.screenshot({ path: info.outputPath('mobile.png') })
+  await page.getByRole('button', { name: '出典' }).click()
+  await expect(page.locator('dialog')).toContainText('国土交通省')
+  await expect(page.locator('dialog')).toContainText('CC BY 4.0')
 })
 
 for (const [width, height] of [
@@ -71,7 +78,7 @@ for (const [width, height] of [
   [1366, 768],
   [320, 568],
 ]) {
-  test('range, origins, distance and link at ' + width + 'px', async ({ page }, info) => {
+  test('range, origins and distance at ' + width + 'px', async ({ page }, info) => {
     await page.setViewportSize({ width, height })
     await openMap(page)
     if (width < 741) await page.locator('#sheet').click()
@@ -96,17 +103,16 @@ for (const [width, height] of [
     await expect(distance).toHaveText('6.12 km')
     await page.locator('#swap').click()
     await expect(distance).toHaveText('6.12 km')
-    const url = await share(page)
-    await page.goto('about:blank')
-    await page.goto(url)
     const origin = page.locator('#origin')
     await expect(origin).toHaveValue('東京駅')
     await expect(distance).toHaveText('6.12 km')
     await expect(page.locator('.destination-pin')).toBeVisible()
     await expect(page.locator('.map-distance')).toHaveText('6.12 km')
+    const tokyo = await center(page.locator('.origin-pin'))
+    const shinjuku = await center(page.locator('.destination-pin'))
+    expect(tokyo.x - shinjuku.x).toBeGreaterThan(100)
     await page.screenshot({ path: info.outputPath('pair.png') })
     await page.locator('#rangeTab').click()
-    expect(await share(page)).toContain('to=&')
     await origin.fill('シブヤ')
     await page.locator('.suggest:visible button').first().click()
     await expect(origin).toHaveValue('渋谷駅')
@@ -118,7 +124,7 @@ for (const [width, height] of [
   })
 }
 
-test('drag radius, station detail and invalid links', async ({ page }) => {
+test('drag radius and station detail', async ({ page }) => {
   await openMap(page)
   const { x, y } = await center(page.locator('.radius-handle'))
   await page.mouse.move(x, y)
@@ -130,23 +136,16 @@ test('drag radius, station detail and invalid links', async ({ page }) => {
   await page.locator('.origin-pin').click()
   await expect(page.locator('dialog h2')).toContainText('新宿駅')
   await page.locator('#close').click()
-  await page.goto('/#from=unknown&km=Infinity&mode=pair&to=unknown')
-  await expect(page.locator('#origin')).toHaveValue('新宿駅')
-  await expect(page.locator('#destination')).toHaveValue('')
-  await page.locator('#rangeTab').click()
-  await expect(page.locator('#slider')).toHaveValue('5')
 })
 
-test('old links, homonyms and service coverage', async ({ page }) => {
-  await openMap(page)
-  await page.goto('/#from=新宿&mode=pair&to=東京')
-  await expect(page.locator('#destination')).toHaveValue('東京駅')
-  await expect(page.locator('.summary b')).toHaveText('6.12 km')
+test('ignore URL conditions, distinguish homonyms and show service coverage', async ({ page }) => {
+  await openMap(page, '/#from=000001&km=12&mode=pair&to=003766')
+  await expect(page.locator('#origin')).toHaveValue('新宿駅')
+  await expect(page.locator('#slider')).toHaveValue('5')
+  await page.locator('#pairTab').click()
+  await expect(page.locator('#destination')).toHaveValue('')
   await page.locator('#destination').fill('東京')
   await page.locator('.suggest:visible button').filter({ hasText: '京葉線' }).first().click()
-  const url = await share(page)
-  expect(url).toContain('to=003785')
-  await page.goto(url)
   await expect(page.locator('#pair')).toContainText('京葉線')
   await page.locator('#origin').fill('大阪')
   await page.locator('#origin').press('Enter')
@@ -225,7 +224,11 @@ test.describe('touch', () => {
 test('national overview keeps distant stations visible on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await openMap(page)
-  await page.goto('/#from=000001&mode=pair&to=010138')
+  await page.locator('#origin').fill('稚内')
+  await page.locator('#origin').press('Enter')
+  await page.locator('#pairTab').click()
+  await page.locator('#destination').fill('那覇空港')
+  await page.locator('#destination').press('Enter')
   await expect(page.locator('.destination-pin')).toHaveText('那覇空港駅')
   await expect(page.locator('.origin-pin')).toHaveText('稚内駅')
   const map = await page.locator('#basemap').boundingBox()

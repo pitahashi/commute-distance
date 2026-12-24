@@ -604,13 +604,8 @@ article input {
   font-size: 11px;
   color: #677780;
   padding: 9px;
-  gap: 5px;
   font-weight: 400;
   margin-top: auto;
-}
-#notice svg {
-  width: 14px;
-  height: 14px;
 }
 #results {
   flex: 1;
@@ -637,7 +632,8 @@ article input {
   header button {
     padding: 10px;
   }
-  header span {
+  #help,
+  #share span {
     display: none;
   }
   h1 {

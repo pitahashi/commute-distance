@@ -177,9 +177,8 @@ export default function Commute() {
           <Icon name="train" />
         </div>
         <h1>通勤ディスタンス</h1>
-        <button id="help" aria-label="使い方" onClick={help}>
-          <Icon name="help" />
-          <span>使い方</span>
+        <button id="help" onClick={help}>
+          使い方
         </button>
         <button id="share" aria-label="条件を共有" onClick={() => setModal('share')}>
           <Icon name="share" />
@@ -333,8 +332,7 @@ export default function Commute() {
             </div>
           )}
           <button id="notice" onClick={help}>
-            <Icon name="help" />
-            駅データの出典・始発情報の対象範囲
+            使い方・駅データの出典・始発情報の対象範囲
           </button>
         </aside>
       </main>

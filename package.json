@@ -1,0 +1,30 @@
+{
+  "name": "commute-distance",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.10.0"
+  },
+  "scripts": {
+    "dev": "upwind dev",
+    "build": "upwind build",
+    "preview": "upwind preview",
+    "typecheck": "tsc --noEmit",
+    "check": "upwind preview --check"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@stayingupwind/adapter": "0.7.0",
+    "@types/node": "24",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "upwind": "0.7.0"
+  }
+}

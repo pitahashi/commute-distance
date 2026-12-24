@@ -3,3 +3,16 @@
 /commute-distance.zip
 __pycache__/
 .venv/
+node_modules/
+.next/
+.upwind/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.wrangler/
+*.log
+.arkor/
+.dev.vars*
+.npmrc

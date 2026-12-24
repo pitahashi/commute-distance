@@ -11,13 +11,16 @@ for root in ['out', '.arkor']:
    assert manifest['encryptionKey'].encode() not in path.read_bytes(), path
 base = getenv("APP_URL", "http://localhost:3000").rstrip("/")
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
  p=b.new_page(viewport={'width':1440,'height':900})
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('console',lambda m:errors.append(m.text) if 'Content Security Policy' in m.text else None)
- p.goto(base+'/?ref=example')
- p.wait_for_function('document.querySelector("#scale")?.textContent.length>0')
+ with p.expect_response(lambda response: response.ok and response.url.startswith('https://tiles.openfreemap.org/planet/') and '.pbf' in response.url):
+  p.goto(base+'/?ref=example')
+ expect(p.locator('.maplibregl-ctrl-attrib')).to_contain_text('OpenStreetMap')
+ expect(p.locator('.map-error')).to_have_count(0)
+ p.wait_for_selector('.radius-handle')
  assert p.locator('#logo svg path').count()>0
  p.click('#share')
  assert 'ref=example' not in p.input_value('article input')
@@ -27,11 +30,11 @@ with sync_playwright() as pw:
  p.set_viewport_size({'width':390,'height':844})
  p.wait_for_timeout(200)
  p.screenshot(path='mobile.png')
- p.set_default_timeout(3000)
+ p.set_default_timeout(12000)
  for w,h in [(390,844),(1366,768),(320,568)]:
   p.set_viewport_size({'width':w,'height':h})
   p.reload()
-  p.wait_for_function('document.querySelector("#scale")?.textContent.length>0')
+  p.wait_for_selector('.radius-handle')
   if w<741:p.click('#sheet')
   p.locator('#presets button').first.click()
   expect(p.locator('#slider')).to_have_value('1')
@@ -56,6 +59,8 @@ with sync_playwright() as pw:
   p.goto(url)
   expect(p.locator('#origin')).to_have_value('東京駅')
   assert p.locator('.summary b').text_content()==d
+  expect(p.locator('.destination-pin')).to_be_visible()
+  expect(p.locator('.map-distance')).to_have_text(d)
   p.screenshot(path='pair'+str(w)+'.png')
   p.locator('#rangeTab').click()
   p.click('#share')
@@ -72,18 +77,17 @@ with sync_playwright() as pw:
   p.goto(base+'/')
  p.set_viewport_size({'width':1280,'height':800})
  p.reload()
- p.wait_for_timeout(150)
- rect=p.locator('canvas').bounding_box()
- cx=rect['x']+rect['width']/2
- cy=rect['y']+rect['height']/2
- radius=min(rect['width'],rect['height'])*.43
- p.mouse.move(cx+radius,cy)
+ rect=p.locator('.radius-handle').bounding_box()
+ x=rect['x']+rect['width']/2
+ y=rect['y']+rect['height']/2
+ p.mouse.move(x,y)
  p.mouse.down()
- p.mouse.move(cx+radius-80,cy,steps=4)
+ p.mouse.move(x-80,y,steps=4)
  p.mouse.up()
+ expect(p.locator('#slider')).not_to_have_value('5')
  assert float(p.input_value('#slider'))<5
  p.click('#center')
- p.mouse.click(cx,cy-28)
+ p.click('.origin-pin')
  expect(p.locator('dialog h2')).to_contain_text('新宿駅')
  p.click('#close')
  p.goto(base+'/#from=unknown&km=Infinity&mode=pair&to=unknown')
@@ -92,10 +96,4 @@ with sync_playwright() as pw:
  p.click('#rangeTab')
  expect(p.locator('#slider')).to_have_value('5')
  print('drag, station detail, invalid link ok')
- p.goto("about:blank")
- p.set_content(open('commute-distance.html').read())
- expect(p.locator('#count')).to_have_text('94駅')
- p.click('#pairTab')
- expect(p.locator('#destination')).to_be_visible()
- print('standalone HTML ok')
  assert not errors, errors

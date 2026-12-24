@@ -1,6 +1,4 @@
 /*.png
-/commute-distance.html
-/commute-distance.zip
 __pycache__/
 .venv/
 node_modules/
@@ -16,3 +14,4 @@ next-env.d.ts
 .arkor/
 .dev.vars*
 .npmrc
+/public/maplibre-gl-worker.mjs

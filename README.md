@@ -1,6 +1,14 @@
 # 通勤ディスタンス
 
-Next.js の Pages Router と TypeScript で作った首都圏の通勤地図です。Upwind でビルドし、検索、距離計算、Canvas 描画はブラウザ内で行います。Server Actions、API Routes、外部地図 API、データベースは使用しません。
+Next.js の Pages Router と TypeScript で作った首都圏の通勤地図です。Upwind でビルドし、検索と距離計算はブラウザ内で行います。Server Actions、API Routes、データベースは使用しません。
+
+## 地図
+
+[MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) で [OpenFreeMap](https://openfreemap.org/) の Liberty スタイルを表示します。インターネット接続と WebGL 2 が必要です。公開タイルの利用に API キーやアカウントは不要です。
+
+- ブラウザから `https://tiles.openfreemap.org` にスタイル、ベクトルタイル、アイコン、文字のデータをリクエストします。配信元には IP アドレスや表示地域・ズームに対応するタイル番号が伝わります。検索語や共有条件は送信しません。
+- 地名は日本語を優先し、鉄道路線は地図データを使います。検索できる駅、距離円、駅間の直線はアプリ側で重ねます。駅名・鉄道路線・地名と施設名は右上のボタンで切り替えられます。
+- `next.config.mjs` で MapLibre の Worker を `public/` にコピーし、同一オリジンから配信します。
 
 ## 開発
 
@@ -29,13 +37,9 @@ npm run preview
 - 本番 HTML は CSP で同一オリジンのスクリプトだけを許可します。インライン起動コードを避けるため Next.js の実験的設定 `turbopackSharedRuntime` を無効化しています。Next.js 更新時はブラウザテストで再確認してください。
 - URL の # 以降に共有条件を格納します。リンクの受取人は駅名と条件を読み取れます。
 
-## オフライン版
-
-`npm ci` の後に Python 3 で `python3 bundle.py` を実行すると、同じ React 画面を使った単体 HTML と配布用 ZIP が生成されます。ZIP は展開後に index.html を開きます。オフライン版では共有条件のみをコピーします。
-
 ## ブラウザテスト
 
-Python 版 Playwright と Chromium（/usr/bin/chromium）を使用します。オフライン版を生成し、別の端末で `npm run preview` を起動してから次を実行します。ポート変更時は環境変数 `APP_URL` に接続先を指定します。
+Python 版 Playwright と Chromium（/usr/bin/chromium）を使用します。別の端末で `npm run preview` を起動してから次を実行します。ポート変更時は環境変数 `APP_URL` に接続先を指定します。テストでは実際の OpenFreeMap タイルの取得も確認します。
 
 ```sh
 python3 check.py
@@ -53,12 +57,14 @@ python3 touch.py
 
 - `src/stations.ts` に首都圏の一部 276 駅を手入力しています。北緯 35 度、東経 139 度からの差分を 0.0001 度単位で記載しています。路線は抜粋で、全経由駅、全列車の停車駅や直通運転を表していません。
 - line 関数の第4引数は始発列車があると想定した駅名のリストです。当駅から運転を開始する列車を指します。ダイヤ未照合のサンプルで、未確認の駅は絞り込み対象外です。実運用前には座標、路線、方向や曜日ごとの始発設定を確認してください。
-- `src/map.ts` と `src/search.ts` は起点を中心とする正距方位図法と半径 6371.0088 km の球面上の大円距離を使用します。リストの表示は小数第1位、駅間距離は第2位に丸めます。圏内の判定は丸める前の値で行います。鉄道の営業キロや徒歩距離は算出しません。
-- 背景は独自の概略図です。実際の街路、地形や線路形状を再現していません。道路案内には使用できません。
-- アプリ本体、独自描画、同梱サンプルの配布条件は MIT License です。複製・配布時には LICENSE の著作権表示と許諾文を保持してください。商用利用可能です。第三者の地図・データを追加する場合は、その利用条件を個別に確認してください。
+- `src/map.ts` と `src/search.ts` は半径 6371.0088 km の球面上の大円距離を使用します。距離円は起点から指定距離にある128点を結んで描画します。リストの表示は小数第1位、駅間距離は第2位に丸めます。圏内の判定は丸める前の値で行います。鉄道の営業キロや徒歩距離は算出しません。
 
 ## ライセンス
 
-アプリは MIT、Next.js と React は MIT、Upwind は MIT または Apache-2.0 です。TypeScript は Apache-2.0 です。依存パッケージ全体では BSD、ISC、LGPL などのライセンスも含まれます。バージョンと配布条件は package-lock.json と各パッケージのライセンスを参照してください。
+アプリ本体と同梱サンプルは MIT です。商用利用・再配布の際は LICENSE の著作権表示と許諾文を保持してください。
 
-[Tabler Icons v3.34.1](https://github.com/tabler/tabler-icons/tree/v3.34.1/icons/outline) の SVG パスを `src/Icon.tsx` に同梱しています。地図の駅ピンには map-pin と train を組み合わせています。静的サイトのライセンス文は `public/licenses.txt` に、オフライン版のライセンス文は HTML 内に含めています。
+地図には [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt)（BSD-3-Clause）を使います。背景地図のデータは [OpenStreetMap](https://www.openstreetmap.org/copyright)（ODbL）に由来します。地図上に OpenFreeMap、OpenMapTiles、OpenStreetMap のクレジットとリンクを表示しています。配信時にも出典表示を維持してください。
+
+Next.js と React は MIT、Upwind は MIT または Apache-2.0 です。TypeScript は Apache-2.0 です。依存パッケージ全体では BSD、ISC、LGPL などのライセンスも含まれます。バージョンと配布条件は package-lock.json と各パッケージのライセンスを参照してください。
+
+[Tabler Icons v3.34.1](https://github.com/tabler/tabler-icons/tree/v3.34.1/icons/outline) の SVG パスを `src/Icon.tsx` に同梱しています。地図の駅ピンには map-pin と train を組み合わせています。ファビコンにも train を使用しています。静的サイトにはライセンス文を `public/licenses.txt` として同梱しています。

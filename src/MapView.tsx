@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Icon } from './Icon'
-import { createMap, type Layers } from './map'
+import type { createMap, Layers } from './map'
 import type { Search } from './search'
 import type { Station } from './stations'
 
@@ -13,21 +13,35 @@ type Props = {
 }
 
 export function MapView({ state, select, setRadius, full, expand }: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const scale = useRef<HTMLDivElement>(null)
+  const container = useRef<HTMLDivElement>(null)
+  const [problem, setProblem] = useState('')
+  const [attempt, retry] = useState(0)
   const map = useRef<ReturnType<typeof createMap> | null>(null)
   const [layers, setLayers] = useState<Layers>({ rails: true, names: true, places: true })
   const [open, setOpen] = useState(false)
   const onStation = useEffectEvent(select)
   const onRadius = useEffectEvent(setRadius)
+  const initialize = useEffectEvent((create: typeof createMap) => {
+    map.current = create(container.current!, state, layers, onStation, onRadius, setProblem)
+  })
   useEffect(() => {
-    const view = createMap(canvas.current!, scale.current!, onStation, onRadius)
-    map.current = view
+    let cancelled = false
+    import('./map')
+      .then(({ createMap }) => {
+        if (!cancelled) initialize(createMap)
+      })
+      .catch((error) => {
+        if (cancelled) return
+        console.error(error)
+        setProblem('地図を表示できません。通信環境とWebGLの設定をご確認ください。')
+      })
     return () => {
-      view.destroy()
+      cancelled = true
+      map.current?.destroy()
       map.current = null
+      container.current?.replaceChildren()
     }
-  }, [])
+  }, [attempt])
   useEffect(() => {
     map.current?.update(state, layers)
   }, [state, layers])
@@ -41,8 +55,21 @@ export function MapView({ state, select, setRadius, full, expand }: Props) {
   }, [open])
 
   return (
-    <section id="map" aria-label="駅の概略地図">
-      <canvas ref={canvas} aria-label="通勤範囲と駅の位置" />
+    <section id="map" aria-label="駅と通勤範囲の地図">
+      <div id="basemap" ref={container} />
+      {problem && (
+        <div role="status" className="map-error">
+          {problem}
+          <button
+            onClick={() => {
+              setProblem('')
+              retry((n) => n + 1)
+            }}
+          >
+            再読み込み
+          </button>
+        </div>
+      )}
       <button
         id="expand"
         aria-pressed={full}
@@ -59,7 +86,7 @@ export function MapView({ state, select, setRadius, full, expand }: Props) {
           [
             ['rails', '鉄道路線'],
             ['names', '駅名'],
-            ['places', '地名・公園名'],
+            ['places', '地名・施設名'],
           ] as const
         ).map(([key, label]) => (
           <label key={key}>
@@ -78,16 +105,14 @@ export function MapView({ state, select, setRadius, full, expand }: Props) {
           <Icon name="target" />
         </button>
         <div>
-          <button id="plus" aria-label="拡大" onClick={() => map.current?.zoomCenter(1.4)}>
+          <button id="plus" aria-label="拡大" onClick={() => map.current?.zoomCenter(1)}>
             <Icon name="plus" />
           </button>
-          <button id="minus" aria-label="縮小" onClick={() => map.current?.zoomCenter(1 / 1.4)}>
+          <button id="minus" aria-label="縮小" onClick={() => map.current?.zoomCenter(-1)}>
             <Icon name="minus" />
           </button>
         </div>
       </div>
-      <div id="scale" ref={scale} />
-      <small>首都圏概略図・サンプル</small>
     </section>
   )
 }

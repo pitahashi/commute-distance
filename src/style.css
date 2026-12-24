@@ -120,8 +120,9 @@ main {
   flex-direction: row-reverse;
   height: calc(100dvh - 58px);
 }
-canvas {
+#basemap {
   position: absolute;
+  isolation: isolate;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -132,10 +133,7 @@ canvas {
   overflow: hidden;
   background: #f6f6f1;
 }
-canvas {
-  touch-action: none;
-  cursor: grab;
-}
+
 aside {
   position: relative;
   background: white;
@@ -514,40 +512,6 @@ main.full aside {
 #layers:hover {
   background: #f4faf7;
 }
-#scale,
-small {
-  position: absolute;
-  bottom: 13px;
-  font-size: 11px;
-  color: #47565f;
-  text-shadow:
-    0 0 3px white,
-    0 0 3px white;
-  font-weight: 600;
-  pointer-events: none;
-}
-#scale {
-  left: var(--gap);
-  text-align: center;
-  border-bottom: 2px solid;
-}
-#scale:after,
-#scale:before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  height: 5px;
-  width: 2px;
-  background: currentColor;
-  left: 0;
-}
-#scale:after {
-  left: auto;
-  right: 0;
-}
-small {
-  right: var(--gap);
-}
 dialog {
   width: min(410px, 93vw);
   color: inherit;
@@ -691,7 +655,7 @@ article input {
     height: 100%;
   }
   #tools {
-    bottom: 30px;
+    bottom: 38px;
   }
   #tools button {
     width: 42px;
@@ -804,8 +768,7 @@ article input {
   #tools {
     bottom: 8px;
   }
-  #tools > div,
-  small {
+  #tools > div {
     display: none;
   }
   #center {
@@ -827,5 +790,110 @@ article input {
   aside.open #results,
   aside.open #pair {
     flex: none;
+  }
+}
+
+#basemap .maplibregl-ctrl-attrib {
+  font-size: 11px;
+  background: #ffffffe0;
+}
+#basemap .maplibregl-ctrl-scale {
+  line-height: 16px;
+  font-family: inherit;
+}
+#basemap .station-pin {
+  display: block;
+  background: transparent;
+  width: 50px;
+  height: 50px;
+  color: var(--green);
+  z-index: 2;
+  overflow: visible;
+}
+#basemap .destination-pin {
+  color: #d85d23;
+}
+.station-pin svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  stroke: white;
+  stroke-width: 1;
+  filter: drop-shadow(0 2px 3px #192f3c45);
+}
+.station-pin path + path {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.station-pin span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: bold 16px/1.3 sans-serif;
+  white-space: nowrap;
+  text-shadow:
+    -2px 0 white,
+    2px 0 white,
+    0 -2px white,
+    0 2px white,
+    0 0 4px white;
+}
+.radius-handle {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.radius-handle::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--green);
+  background: white;
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+.map-distance {
+  pointer-events: none;
+  border-radius: 16px;
+  font:
+    bold 14px/20px Arial,
+    sans-serif;
+  padding: 5px 12px;
+  background: white;
+  color: var(--green);
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+.map-error {
+  position: absolute;
+  inset: 12px 70px auto;
+  margin: auto;
+  width: fit-content;
+  max-width: calc(100% - 144px);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--dark);
+  background: white;
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+}
+.map-error button {
+  display: inline-flex;
+  color: var(--green);
+  padding: 3px;
+}
+@media (max-width: 740px) {
+  #basemap .maplibregl-ctrl-scale {
+    margin-bottom: 28px;
+  }
+  #basemap .maplibregl-ctrl-attrib {
+    font-size: 10px;
+    line-height: 18px;
   }
 }

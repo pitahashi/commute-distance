@@ -1,7 +1,7 @@
 // Approximate station centres in Tokyo: offsets from 35°N, 139°E in 0.0001°.
 export type Position = { lat: number; lon: number }
 export type Station = Position & { name: string; kana: string; lines: Line[]; starts: Line[] }
-type Line = { name: string; color: string; points: Station[]; surface: boolean }
+type Line = { name: string; color: string }
 export const stations = new Map<string, Station>()
 for (const row of `新宿 6909 7005 しんじゅく
 新大久保 7013 7000 しんおおくぼ
@@ -289,26 +289,23 @@ for (const row of `新宿 6909 7005 しんじゅく
     starts: [],
   })
 }
-export const lines: Line[] = []
-function line(name: string, color: string, route: string, starts = '', surface = false) {
+function line(name: string, color: string, route: string, starts = '') {
   const points = route.split(' ').map((n) => {
     const station = stations.get(n)
     if (!station) throw new Error('Unknown station: ' + n)
     return station
   })
-  const l = { name, color: '#' + color, points, surface }
+  const l = { name, color: '#' + color }
   for (const s of new Set(points)) {
     if (!s.lines.some((x) => x.name === name)) s.lines.push(l)
     if (starts.split(' ').includes(s.name)) s.starts.push(l)
   }
-  lines.push(l)
 }
 line(
   'JR山手線',
   '80be34',
   '新宿 新大久保 高田馬場 目白 池袋 大塚 巣鴨 駒込 田端 西日暮里 日暮里 鶯谷 上野 御徒町 秋葉原 神田 東京 有楽町 新橋 浜松町 田町 高輪ゲートウェイ 品川 大崎 五反田 目黒 恵比寿 渋谷 原宿 代々木 新宿',
   '大崎 池袋',
-  true,
 )
 line(
   'JR中央線快速',
@@ -321,45 +318,34 @@ line(
   'efb900',
   '三鷹 吉祥寺 西荻窪 荻窪 阿佐ケ谷 高円寺 中野 東中野 大久保 新宿 代々木 千駄ケ谷 信濃町 四ツ谷 市ケ谷 飯田橋 水道橋 御茶ノ水 秋葉原 浅草橋 両国 錦糸町',
   '三鷹 中野',
-  true,
 )
-line(
-  'JR埼京線',
-  '00a388',
-  '大宮 赤羽 十条 板橋 池袋 新宿 渋谷 恵比寿 大崎',
-  '新宿 大崎 池袋 大宮',
-  true,
-)
+line('JR埼京線', '00a388', '大宮 赤羽 十条 板橋 池袋 新宿 渋谷 恵比寿 大崎', '新宿 大崎 池袋 大宮')
 line('JR湘南新宿ライン', 'df652c', '大宮 浦和 赤羽 池袋 新宿 渋谷 恵比寿 大崎 横浜')
 line(
   'JR京浜東北線',
   '28a6da',
   '大宮 浦和 赤羽 東十条 王子 上中里 田端 西日暮里 日暮里 鶯谷 上野 御徒町 秋葉原 神田 東京 有楽町 新橋 浜松町 田町 高輪ゲートウェイ 品川 大井町 大森 蒲田 川崎 横浜',
   '蒲田 東十条 大宮',
-  true,
 )
 line(
   '西武新宿線',
   '12a5db',
   '西武新宿 高田馬場 下落合 中井 新井薬師前 沼袋 野方 都立家政 鷺ノ宮',
   '西武新宿',
-  true,
 )
 line(
   '小田急小田原線',
   '159bd9',
   '新宿 南新宿 参宮橋 代々木八幡 代々木上原 東北沢 下北沢 世田谷代田 梅ヶ丘 豪徳寺 経堂',
   '新宿 経堂',
-  true,
 )
-line('京王線', 'dc2371', '新宿 笹塚 代田橋 明大前 下高井戸 桜上水', '新宿 桜上水', true)
+line('京王線', 'dc2371', '新宿 笹塚 代田橋 明大前 下高井戸 桜上水', '新宿 桜上水')
 line('京王新線', 'ce2174', '新宿 初台 幡ヶ谷 笹塚', '笹塚')
 line(
   '京王井の頭線',
   '405aa8',
   '渋谷 神泉 駒場東大前 池ノ上 下北沢 新代田 東松原 明大前 永福町 西永福 浜田山 高井戸 富士見ヶ丘 久我山 三鷹台 井の頭公園 吉祥寺',
   '渋谷 富士見ヶ丘 吉祥寺',
-  true,
 )
 line(
   '丸ノ内線',
@@ -416,14 +402,8 @@ line(
   '小竹向原 千川 要町 池袋 東池袋 護国寺 江戸川橋 飯田橋 市ケ谷 麹町 永田町 桜田門 有楽町 銀座一丁目 新富町 月島 豊洲',
   '池袋 豊洲',
 )
-line(
-  '東急田園都市線',
-  '00a053',
-  '渋谷 池尻大橋 三軒茶屋 駒沢大学 桜新町 用賀 二子玉川',
-  '渋谷',
-  true,
-)
-line('東急東横線', 'df2241', '渋谷 代官山 中目黒 祐天寺 学芸大学 都立大学 自由が丘', '渋谷', true)
+line('東急田園都市線', '00a053', '渋谷 池尻大橋 三軒茶屋 駒沢大学 桜新町 用賀 二子玉川', '渋谷')
+line('東急東横線', 'df2241', '渋谷 代官山 中目黒 祐天寺 学芸大学 都立大学 自由が丘', '渋谷')
 line(
   '日比谷線',
   '8b9caf',
@@ -454,6 +434,6 @@ line('JR横須賀線', '1672a9', '東京 新橋 品川 横浜', '東京')
 line('JR総武線快速', '1672a9', '東京 新日本橋 馬喰町 錦糸町', '東京')
 line('JR宇都宮線・高崎線', 'f18c33', '東京 上野 尾久 赤羽 浦和 さいたま新都心 大宮', '上野')
 line('JR常磐線快速', '07938a', '品川 新橋 東京 上野 日暮里 三河島 南千住 北千住', '品川 上野')
-line('東武東上線', '166eae', '池袋 北池袋 下板橋 大山 中板橋 ときわ台 上板橋', '池袋', true)
-line('西武池袋線', 'e79b22', '池袋 椎名町 東長崎 江古田 桜台 練馬', '池袋', true)
-line('東急目黒線', '0a93c1', '目黒 不動前 武蔵小山 西小山 洗足 大岡山', '目黒', true)
+line('東武東上線', '166eae', '池袋 北池袋 下板橋 大山 中板橋 ときわ台 上板橋', '池袋')
+line('西武池袋線', 'e79b22', '池袋 椎名町 東長崎 江古田 桜台 練馬', '池袋')
+line('東急目黒線', '0a93c1', '目黒 不動前 武蔵小山 西小山 洗足 大岡山', '目黒')

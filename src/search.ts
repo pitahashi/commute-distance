@@ -30,13 +30,14 @@ export function shareLink({ origin, destination, pair, radius, starts }: Search)
     to: pair ? (destination?.name ?? '') : '',
     starts: String(+starts),
   })
-  return (location.protocol === 'file:' ? '' : location.origin + location.pathname) + '#' + hash
+  return location.origin + location.pathname + '#' + hash
 }
 
+export const earthKm = 6371.0088
 export const rad = Math.PI / 180
 export function distance(a: Position, b: Position) {
   const h =
     Math.sin(((a.lat - b.lat) * rad) / 2) ** 2 +
     Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((a.lon - b.lon) * rad) / 2) ** 2
-  return 2 * 6371.0088 * Math.asin(Math.sqrt(h))
+  return 2 * earthKm * Math.asin(Math.sqrt(h))
 }

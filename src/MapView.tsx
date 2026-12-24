@@ -86,7 +86,7 @@ export function MapView({ state, select, setRadius, full, expand }: Props) {
           [
             ['rails', '鉄道路線'],
             ['names', '駅名・位置'],
-            ['places', '地名・施設名'],
+            ['places', '地名・道路名'],
           ] as const
         ).map(([key, label]) => (
           <label key={key}>

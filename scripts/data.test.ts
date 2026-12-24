@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { LngLat } from 'maplibre-gl'
 import { japanCamera } from '../src/japan.ts'
+import { isRail, mapStyle } from '../src/mapStyle.ts'
 import { departures, midpoint, type Train } from './update-data.ts'
 import rail from '../src/rail.json' with { type: 'json' }
 import readings from '../src/readings.json' with { type: 'json' }
@@ -92,4 +93,42 @@ test('the Japan view covers every station and limits panning and zooming out', (
   const overview = constrain(new LngLat(0, 0), 0)
   assert.ok(overview.zoom > 3)
   assert.deepEqual(overview, constrain(new LngLat(170, 70), -1))
+})
+
+test('station map keeps flat buildings, quiet streets and tracks above roads', () => {
+  const layer = (id: string, source: string) => ({ id, source: 'openmaptiles', 'source-layer': source })
+  const line = (id: string) => ({ ...layer(id, 'transportation'), type: 'line' as const })
+  const symbol = (id: string, source: string) => ({
+    ...layer(id, source),
+    type: 'symbol' as const,
+    layout: { 'text-field': '{name}' },
+  })
+  const { layers } = mapStyle({
+    version: 8,
+    sources: {},
+    layers: [
+      { ...layer('building-3d', 'building'), type: 'fill-extrusion' },
+      symbol('poi_r20', 'poi'),
+      symbol('airport', 'aerodrome_label'),
+      line('tunnel_transit_rail'),
+      line('road_major_rail_hatching'),
+      line('road_service_track'),
+      line('bridge_path_pedestrian'),
+      line('road_minor_casing'),
+      line('road_minor'),
+      line('bridge_major_rail'),
+      { ...layer('building', 'building'), type: 'fill', maxzoom: 14 },
+      symbol('label_city', 'place'),
+    ],
+  })
+  assert.deepEqual(layers.map((l) => l.id), [
+    'road_minor',
+    'building',
+    'tunnel_transit_rail',
+    'bridge_major_rail',
+    'label_city',
+  ])
+  assert.equal(layers[0].minzoom, 14)
+  assert.equal(layers[1].maxzoom, undefined)
+  assert.equal(layers.filter(isRail).length, 2)
 })

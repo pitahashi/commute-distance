@@ -1,19 +1,3 @@
-const icons={
- expand:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
- shrink:'<path d="M9 4v5H4m11-5v5h5m0 6h-5v5M9 20v-5H4"/>',
- train:'<rect x="5" y="3" width="14" height="16" rx="4"/><path d="M5 11h14M9 19l-2 3m8-3 2 3M9 15h.1m5.9 0h.1M10 6h4"/>',
- help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.7Q12 12 12 14M12 17h.01"/>',
- share:'<circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="m8 11 7-4.5M8 13l7 4.5"/>',
- radius:'<circle cx="12" cy="12" r="9.5" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="m12 12 6-6"/>',
- route:'<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h9a3 3 0 1 1 0 6H7a3 3 0 1 0 0 6h9"/>',
- x:'<path d="m5 5 14 14M5 19 19 5"/>', arrow:'<path d="m9 6 6 6-6 6"/>',
- pin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
- swap:'<path d="M7 20V4l-4 4m4-4 4 4m6-4v16l-4-4m4 4 4-4"/>',
- layers:'<path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',
- target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>',
- plus:'<path d="M5 12h14M12 5v14"/>',minus:'<path d="M5 12h14"/>'
-}
-const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)))
 $('#help').ariaLabel='使い方'
 $('#share').ariaLabel='条件を共有'
@@ -140,10 +124,11 @@ $('aside').onclick=e=>{
 }
 $('#help').onclick=()=>modal('<h2>使い方</h2><b>範囲検索</b><p>起点駅を漢字・かなで検索し、半径を選びます。地図は指1本で移動、2本で拡大・縮小できます。円の右端の丸を左右に動かすと半径が変わります。左上のボタンで地図を全画面にできます。スマホでは下の駅数をタップすると一覧が開きます。駅名を押すと路線と始発情報を確認できます。</p><b>駅間距離</b><p>起点駅と到着駅を選ぶと直線距離が表示されます。地図上の駅からも到着駅を選べます。</p><b>収録範囲と精度</b><p>首都圏の一部 '+stations.size+' 駅の試作版です。駅の座標は概算で、路線・停車駅は抜粋です。地形・線路は概略です。道路案内には使用できません。</p><p>「始発あり」は当駅から運行を始める列車があると想定したサンプルです。未確認の駅は「始発駅のみ」から除外しています。</p>'+note)
 $('#share').onclick=()=>{
- const hash=new URLSearchParams({from:originStation.name,km:radiusKm,mode:pairMode?'pair':'range',to:destinationStation?.name||'',starts:+$('#starts').checked})
- const url=location.href.split('#')[0]+'#'+hash
+ const hash=new URLSearchParams({from:originStation.name,km:radiusKm,mode:pairMode?'pair':'range',to:pairMode?destinationStation?.name||'':'',starts:+$('#starts').checked})
+ const url=(location.protocol==='file:'?'':location.origin+location.pathname)+'#'+hash
  modal('<h2>条件を共有</h2><p>同じアプリにアクセスできる方に検索条件を共有できます。</p><input readonly aria-label="共有リンク"><button class="primary">リンクをコピー</button>')
  const input=$('article input')
+ if(location.protocol==='file:')$('article p').textContent='同じHTMLを開き、アドレスの末尾にこの検索条件を貼り付けてください。'
  input.value=url
  $('article button').onclick=async()=>{
   input.select()

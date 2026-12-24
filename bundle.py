@@ -8,7 +8,8 @@ for js in app.glob('*.js'):
 html=html.replace('<title>','<!--\n'+Path('LICENSE').read_text()+'-->\n<title>')
 Path('commute-distance.html').write_text(html)
 with ZipFile('commute-distance.zip','w',ZIP_DEFLATED) as z:
- for f in [*app.iterdir(),Path('LICENSE'),Path('README.md')]:
+ for name in ('app/index.html','app/style.css','app/icons.js','app/stations.js','app/map.js','app/app.js','LICENSE','README.md'):
+  f=Path(name)
   z.write(f,'commute-distance/'+f.name)
 with ZipFile('commute-distance.zip') as z:
  assert not z.testzip()

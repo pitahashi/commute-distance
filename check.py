@@ -3,7 +3,11 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page(viewport={'width':1440,'height':900})
  p.on('pageerror',lambda e:print(e))
- p.goto('http://localhost:3000')
+ p.goto('http://localhost:3000/?ref=example')
+ assert p.evaluate("document.querySelectorAll('[data-i]:not(:has(svg path))').length===0")
+ p.click('#share')
+ assert 'ref=example' not in p.input_value('article input')
+ p.click('#close')
  print(p.evaluate('stations.size'),p.locator('#count').inner_text())
  p.screenshot(path='screen.png')
  p.set_viewport_size({'width':390,'height':844})
@@ -38,6 +42,9 @@ with sync_playwright() as pw:
   assert p.locator('.summary b').text_content()==d
   p.screenshot(path='pair'+str(w)+'.png')
   p.locator('#rangeTab').click()
+  p.click('#share')
+  assert 'to=&' in p.input_value('article input')
+  p.click('#close')
   p.locator('#origin').fill('シブヤ')
   p.locator('.suggest:visible button').first.click()
   assert p.locator('#origin').input_value()=='渋谷駅'
@@ -66,3 +73,4 @@ with sync_playwright() as pw:
  p.goto("about:blank")
  p.set_content(open('commute-distance.html').read())
  print(p.locator('#count').inner_text())
+ assert p.evaluate("Object.keys(icons).length===15 && !!document.querySelector('#logo svg path')")

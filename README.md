@@ -1,6 +1,6 @@
 # 通勤ディスタンス
 
-ブラウザだけで動く首都圏版の試作です。リポジトリの app/index.html をブラウザで開きます。配布用 ZIP の場合は展開後に index.html を開きます。外部パッケージ、地図タイル、API キー、ビルド工程は不要です。検索条件は共有リンクの # 以下に含まれます。別の端末でリンクを開くには、その端末でも同じ URL でアプリにアクセスできるようにします。ローカルファイルのリンクは他の端末に配布できません。
+ブラウザだけで動く首都圏版の試作です。リポジトリの app/index.html をブラウザで開きます。配布用 ZIP の場合は展開後に index.html を開きます。追加パッケージ、地図タイル、API キー、ビルド工程は不要です。検索条件は共有リンクの # 以下に含まれます。別の端末でリンクを開くには、その端末でも同じ URL でアプリにアクセスできるようにします。ローカルファイルのリンクは他の端末に配布できません。
 
 ## 使い方
 
@@ -22,3 +22,7 @@
 リポジトリのルートで `python3 bundle.py` を実行すると、単体で開ける HTML と配布用 ZIP が生成されます。
 
 ブラウザテストには Python 版 Playwright と Chromium（/usr/bin/chromium）を使います。配布ファイルを生成後、`python3 -m http.server 3000 --directory app --bind 127.0.0.1` を起動して、別のターミナルで `python3 check.py` と `python3 touch.py` を実行してください。
+
+## アイコン
+
+[Tabler Icons v3.34.1](https://github.com/tabler/tabler-icons/tree/v3.34.1/icons/outline) の SVG パスを app/icons.js に同梱しています。地図上の駅ピンは map-pin と train を組み合わせています。MIT ライセンスの著作権表示と許諾文は同ファイルと単体 HTML に含まれます。

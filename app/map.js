@@ -113,14 +113,18 @@ function background(){
 
 }
 const green='#008867'
-const train=new Path2D('M-6 -6 Q-6 -9 0 -9 Q6 -9 6 -6 V3 Q6 6 3 6 H-3 Q-6 6 -6 3 Z M-6 -1 H6 M-3 6 L-5 9 M3 6 L5 9 M-3 2.5 h.2 M3 2.5 h.2')
+// The second map-pin path is its outline. Replace the centre dot with the train.
+const pin=new Path2D(icons.pin[1])
+const train=new Path2D(icons.train.join(' '))
 function marker(x,y,s,color){
  const sign=y<72?-1:1
  ctx.save();ctx.translate(x,y);ctx.scale(1,sign)
  ctx.shadowColor='#1c363344';ctx.shadowBlur=7;ctx.shadowOffsetY=3
- ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-4,-5,-21,-19,-21,-32);ctx.arc(0,-32,21,Math.PI,2*Math.PI);ctx.bezierCurveTo(21,-19,4,-5,0,0)
- ctx.fillStyle=color;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.stroke()
- ctx.translate(0,-32);ctx.scale(1.18,sign*1.18);ctx.lineWidth=1.65;ctx.lineCap='round';ctx.stroke(train);ctx.restore()
+ ctx.scale(2.6,2.6);ctx.translate(-12,-21.5)
+ ctx.fillStyle=color;ctx.fill(pin);ctx.shadowBlur=0
+ ctx.strokeStyle='white';ctx.lineWidth=1;ctx.stroke(pin)
+ ctx.translate(12,11);ctx.scale(.48,sign*.48);ctx.translate(-12,-12)
+ ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(train);ctx.restore()
  const title=s.name+'駅'
  label(title,x,y+sign*16,17,color,700,5)
  targets.unshift({x,y:y-sign*29,w:25,h:32,s})

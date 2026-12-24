@@ -73,8 +73,8 @@ test('OpenFreeMap tiles, attribution and system fonts', async ({ page }, info) =
   await expect(page.locator('.map-error')).toHaveCount(0)
   await expect(page.locator('#logo svg path').first()).toBeAttached()
   await expect(page.locator('#share')).toHaveCount(0)
-  await expect(page).toHaveTitle('駅間ディスタンス')
-  await expect(page.locator('h1')).toHaveText('駅間ディスタンス')
+  await expect(page).toHaveTitle('通勤ディスタンス')
+  await expect(page.locator('h1')).toHaveText('通勤ディスタンス')
   for (const selector of ['h1', '#origin', '.origin-pin span', '#pair .lines']) {
     await expect(page.locator(selector).first()).toHaveCSS('font-family', /^system-ui/)
   }

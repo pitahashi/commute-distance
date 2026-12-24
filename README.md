@@ -1,4 +1,4 @@
-# 駅間ディスタンス
+# 通勤ディスタンス
 
 Next.js の Pages Router と TypeScript で作った全国の駅間距離と駅を中心とした範囲を調べられる地図です。Upwind でビルドし、検索と距離計算はブラウザ内で行います。Server Actions、API Routes、データベースは使用しません。
 

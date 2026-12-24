@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>駅間ディスタンス</title>
+        <title>通勤ディスタンス</title>
       </Head>
       <StationDistance />
     </>

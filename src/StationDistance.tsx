@@ -129,7 +129,7 @@ export default function StationDistance() {
         <div id="logo">
           <Icon name="train" />
         </div>
-        <h1>駅間ディスタンス</h1>
+        <h1>通勤ディスタンス</h1>
         <button id="sources" onClick={() => setModal('sources')}>
           出典
         </button>

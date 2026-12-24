@@ -15,7 +15,7 @@ export type Station = Position & {
 
 export const timetableUpdated = rail.updated
 const services: Record<string, Record<string, Service>> = rail.services
-const readingsById: Record<string, string[]> = readings
+const readingsById: Record<string, string> = readings
 const companies: Record<string, string> = {
   東京都: '都営',
   東京地下鉄: '東京メトロ',
@@ -48,7 +48,7 @@ for (const row of rail.stations) {
   const station: Station = {
     ...row,
     label: row.name.endsWith('駅') ? row.name : row.name + '駅',
-    kana: readingsById[row.id]?.[1] ?? '',
+    kana: readingsById[row.id] ?? '',
     lines: routes,
     hasStarts: routes.some(({ service: s }) => s && s.weekday + s.saturday + s.holiday > 0),
   }

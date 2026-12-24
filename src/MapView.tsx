@@ -55,7 +55,7 @@ export function MapView({ state, select, setRadius, full, expand }: Props) {
   }, [open])
 
   return (
-    <section id="map" aria-label="駅と通勤範囲の地図">
+    <section id="map" aria-label="駅間距離と検索範囲の地図">
       <div id="basemap" ref={container} />
       {problem && (
         <div role="status" className="map-error">

@@ -1,4 +1,3 @@
-/*.png
 node_modules/
 .next/
 .upwind/
@@ -13,7 +12,5 @@ next-env.d.ts
 .dev.vars*
 .npmrc
 /public/maplibre-gl-worker.mjs
-/public/zen-kaku-gothic-new-*.woff2
-/public/zen-kaku-gothic-new-license.txt
 /test-results/
 /playwright-report/

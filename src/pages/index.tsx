@@ -1,13 +1,13 @@
 import Head from 'next/head'
-import Commute from '../Commute'
+import StationDistance from '../StationDistance'
 
 export default function Home() {
   return (
     <>
       <Head>
-        <title>通勤ディスタンス</title>
+        <title>駅間ディスタンス</title>
       </Head>
-      <Commute />
+      <StationDistance />
     </>
   )
 }

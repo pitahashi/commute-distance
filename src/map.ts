@@ -45,10 +45,8 @@ function stationData(): FeatureCollection<Point> {
 }
 
 function localize(style: StyleSpecification) {
-  style['font-faces'] = {
-    'Zen Kaku Gothic New': '/zen-kaku-gothic-new-400.woff2',
-    'Zen Kaku Gothic New Bold': '/zen-kaku-gothic-new-700.woff2',
-  }
+  // Render labels locally instead of requesting glyphs from the tile server.
+  delete style.glyphs
   // Hide highway shields and duplicate transit labels on the Liberty basemap.
   style.layers = style.layers.filter(
     (layer) => !layer.id.includes('shield') && layer.id !== 'poi_transit',
@@ -66,7 +64,7 @@ function localize(style: StyleSpecification) {
       }
     }
     if (layer.type !== 'symbol' || !layer.layout?.['text-field']) continue
-    layer.layout['text-font'] = ['Zen Kaku Gothic New']
+    layer.layout['text-font'] = ['system-ui']
     // Liberty also marks cities and towns with circles at low zoom.
     if (layer['source-layer'] === 'water_name') layer.minzoom = Math.max(8, layer.minzoom ?? 0)
     if (layer.id.startsWith('label_')) delete layer.layout['icon-image']
@@ -127,7 +125,7 @@ export function createMap(
     maxPitch: 0,
     renderWorldCopies: false,
     attributionControl: { compact: false },
-    locale: { 'Map.Title': '通勤範囲と駅の位置' },
+    locale: { 'Map.Title': '駅間距離と駅の位置' },
   })
   map.touchZoomRotate.disableRotation()
   map.keyboard.disableRotation()
@@ -352,7 +350,7 @@ export function createMap(
       layout: {
         'text-field': ['get', 'name'],
         'symbol-sort-key': ['get', 'rank'],
-        'text-font': ['Zen Kaku Gothic New Bold'],
+        'text-font': ['system-ui'],
         'text-padding': 12,
         'text-anchor': 'bottom',
         'text-offset': ['step', ['zoom'], ['literal', [0, 0.5]], 14, ['literal', [0, -0.55]]],

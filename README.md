@@ -1,6 +1,6 @@
-# 通勤ディスタンス
+# 駅間ディスタンス
 
-Next.js の Pages Router と TypeScript で作った全国の駅を検索できる通勤地図です。Upwind でビルドし、検索と距離計算はブラウザ内で行います。Server Actions、API Routes、データベースは使用しません。
+Next.js の Pages Router と TypeScript で作った全国の駅間距離と駅を中心とした範囲を調べられる地図です。Upwind でビルドし、検索と距離計算はブラウザ内で行います。Server Actions、API Routes、データベースは使用しません。
 
 ## 地図
 
@@ -51,9 +51,10 @@ npm run test:e2e
 
 ## 使い方
 
+- 初期画面は「駅間距離」です。起点駅または到着駅をタップし、検索画面で駅名を入力して候補を選びます。矢印キーと Enter でも選択できます。
 - 範囲検索で起点駅を選び、半径を 0.5〜20 km で調整します。地図上で円の右端にある白い点をドラッグしても調整できます。
 - 起点を除く登録駅を近い順に表示します。駅名を押すと路線ごとの始発情報が開きます。地図では重なる駅を間引いて表示します。
-- 駅間距離では到着駅を入力するか、地図の駅を押します。上下の矢印で駅を入れ替えられます。
+- 到着駅は地図からも選べます。上下の矢印で駅を入れ替えられます。
 - スマートフォンでは画面下の駅数をタップすると一覧が開きます。地図は指1本で移動、2本の指または＋と−やホイールで拡大縮小できます。左上のボタンで地図を全画面にします。照準ボタンで検索範囲に戻ります。
 
 ## データと精度
@@ -83,8 +84,6 @@ npm run build
 アプリ本体は MIT です。商用利用・再配布の際は LICENSE の著作権表示と許諾文を保持してください。
 
 地図には [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt)（BSD-3-Clause）を使います。背景地図のデータは [OpenStreetMap](https://www.openstreetmap.org/copyright)（ODbL）に由来します。地図上に OpenFreeMap、OpenMapTiles、OpenStreetMap のクレジットとリンクを表示しています。配信時にも出典表示を維持してください。
-
-[Zen Kaku Gothic New](https://github.com/googlefonts/zen-kakugothic) は SIL Open Font License 1.1 です。Fontsource から日本語の標準・太字の WOFF2 とライセンス文をビルド時にコピーし、地図と画面で共通利用します。配信時は `zen-kaku-gothic-new-license.txt` を同梱してください。
 
 Next.js と React は MIT、Upwind は MIT または Apache-2.0 です。開発用の fflate は MIT、TypeScript と Playwright は Apache-2.0 です。依存パッケージ全体では BSD、ISC、LGPL などのライセンスも含まれます。バージョンと配布条件は package-lock.json と各パッケージのライセンスを参照してください。
 

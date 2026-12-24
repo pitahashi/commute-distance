@@ -1,9 +1,9 @@
-import { useState, useRef, useEffect, useMemo, type CSSProperties } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, type CSSProperties } from 'react'
 import { stations, timetableUpdated, type Station } from './stations'
 import { distance, type Search } from './search'
 import { Icon } from './Icon'
 import { MapView } from './MapView'
-import { StationField } from './StationField'
+import { StationField, StationPicker, type Field } from './StationField'
 
 const badge = <span className="badge">始発あり</span>
 function LineName({ line, detail = false }: { line: Station['lines'][number]; detail?: boolean }) {
@@ -30,7 +30,7 @@ function StationRow({
       ? 2
       : 1
   return (
-    <button className="station" data-station={s.name} onClick={() => show(s)}>
+    <button className="station" onClick={() => show(s)}>
       <div>
         <strong>{s.name}</strong>
         {s.hasStarts && badge}
@@ -53,7 +53,7 @@ function StationRow({
 function Sources() {
   return (
     <>
-      <h2>データ出典</h2>
+      <h2 id="dialog-title">データ出典</h2>
       <b>駅・路線</b>
       <p>
         国土交通省「
@@ -74,34 +74,35 @@ function Sources() {
   )
 }
 
-export default function Commute() {
+export default function StationDistance() {
   const [state, setState] = useState<Search>({
     origin: stations.get('003700')!, // 新宿
     destination: null,
     radius: 5,
-    pair: false,
+    pair: true,
     starts: false,
   })
   const { origin, destination, pair, radius, starts } = state
   const [full, setFull] = useState(false)
   const [open, setOpen] = useState(false)
-  const [modal, setModal] = useState<'sources' | Station | null>(null)
+  const [modal, setModal] = useState<'sources' | Field | Station | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const swipe = useRef({ start: 0, moved: false })
   const list = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (modal) dialog.current?.showModal()
+  useLayoutEffect(() => {
+    if (!modal) return
+    dialog.current?.showModal()
+    dialog.current?.querySelector('input')?.focus()
   }, [modal])
-  const near = useMemo(
-    () =>
-      [...stations.values()]
-        .filter((s) => s !== origin && (!starts || s.hasStarts))
-        .map((station) => ({ station, km: distance(station, origin) }))
-        .filter(({ km }) => km <= radius)
-        .sort((a, b) => a.km - b.km),
-    [origin, starts, radius],
-  )
+  const near = useMemo(() => {
+    if (pair) return []
+    return [...stations.values()]
+      .filter((s) => s !== origin && (!starts || s.hasStarts))
+      .map((station) => ({ station, km: distance(station, origin) }))
+      .filter(({ km }) => km <= radius)
+      .sort((a, b) => a.km - b.km)
+  }, [pair, origin, starts, radius])
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0
   }, [near])
@@ -128,7 +129,7 @@ export default function Commute() {
         <div id="logo">
           <Icon name="train" />
         </div>
-        <h1>通勤ディスタンス</h1>
+        <h1>駅間ディスタンス</h1>
         <button id="sources" onClick={() => setModal('sources')}>
           出典
         </button>
@@ -144,15 +145,6 @@ export default function Commute() {
         <aside className={open ? 'open' : ''}>
           <nav>
             <button
-              id="rangeTab"
-              className={!pair ? 'active' : ''}
-              aria-pressed={!pair}
-              onClick={() => update({ pair: false })}
-            >
-              <Icon name="radius" />
-              範囲検索
-            </button>
-            <button
               id="pairTab"
               className={pair ? 'active' : ''}
               aria-pressed={pair}
@@ -161,15 +153,23 @@ export default function Commute() {
               <Icon name="route" />
               駅間距離
             </button>
+            <button
+              id="rangeTab"
+              className={!pair ? 'active' : ''}
+              aria-pressed={!pair}
+              onClick={() => update({ pair: false })}
+            >
+              <Icon name="radius" />
+              範囲検索
+            </button>
           </nav>
           <div id="form">
-            <StationField station={origin} select={(s) => select(s)} />
+            <StationField station={origin} open={() => setModal('origin')} />
             {pair ? (
               <StationField
                 station={destination}
-                select={(s) => select(s, true)}
+                open={() => setModal('destination')}
                 destination={{
-                  exclude: origin,
                   clear: () => update({ destination: null }),
                   swap: () => destination && update({ origin: destination, destination: origin }),
                 }}
@@ -254,7 +254,6 @@ export default function Commute() {
                   始発駅のみ
                   <input
                     type="checkbox"
-                    id="starts"
                     checked={starts}
                     onChange={(e) => update({ starts: e.target.checked })}
                   />
@@ -276,6 +275,7 @@ export default function Commute() {
       </main>
       <dialog
         ref={dialog}
+        aria-labelledby="dialog-title"
         onClose={() => setModal(null)}
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close()
@@ -284,56 +284,64 @@ export default function Commute() {
         <button id="close" aria-label="閉じる" onClick={() => dialog.current?.close()}>
           <Icon name="x" />
         </button>
-        <article>
-          {modal === 'sources' ? (
-            <Sources />
-          ) : (
-            modal && (
-              <>
-                <h2>{modal.label}</h2>
-                {modal !== origin && (
-                  <p>{origin.label}から直線 {distance(origin, modal).toFixed(2)} km</p>
-                )}
-                {modal.lines.map((line) => {
-                  const t = line.service
-                  return (
-                    <div className="service" key={line.operator + ':' + line.name}>
-                      <div className="info">
-                        <div className="lines">
-                          <LineName line={line} detail />
+        {modal === 'origin' || modal === 'destination' ? (
+          <StationPicker
+            field={modal}
+            exclude={modal === 'destination' ? origin : undefined}
+            select={(s) => select(s, modal === 'destination')}
+          />
+        ) : (
+          <article>
+            {modal === 'sources' ? (
+              <Sources />
+            ) : (
+              modal && (
+                <>
+                  <h2 id="dialog-title">{modal.label}</h2>
+                  {modal !== origin && (
+                    <p>{origin.label}から直線 {distance(origin, modal).toFixed(2)} km</p>
+                  )}
+                  {modal.lines.map((line) => {
+                    const t = line.service
+                    return (
+                      <div className="service" key={line.operator + ':' + line.name}>
+                        <div className="info">
+                          <div className="lines">
+                            <LineName line={line} detail />
+                          </div>
+                          {t && t.weekday + t.saturday + t.holiday > 0 ? (
+                            badge
+                          ) : (
+                            <span className="unknown">{t ? '始発0本' : '始発未確認'}</span>
+                          )}
                         </div>
-                        {t && t.weekday + t.saturday + t.holiday > 0 ? (
-                          badge
-                        ) : (
-                          <span className="unknown">{t ? '始発0本' : '始発未確認'}</span>
+                        {t && t.weekday + t.saturday + t.holiday > 0 && (
+                          <p>
+                            平日 {t.weekday}本（7〜9時 {t.morning}本）
+                            <br />
+                            土曜 {t.saturday}本 · 日祝 {t.holiday}本
+                          </p>
                         )}
                       </div>
-                      {t && t.weekday + t.saturday + t.holiday > 0 && (
-                        <p>
-                          平日 {t.weekday}本（7〜9時 {t.morning}本）
-                          <br />
-                          土曜 {t.saturday}本 · 日祝 {t.holiday}本
-                        </p>
-                      )}
-                    </div>
-                  )
-                })}
-                <button className="primary" id="use" onClick={() => select(modal, false, false)}>
-                  起点にする
-                </button>
-                {modal !== origin && (
-                  <button
-                    className="secondary"
-                    id="measure"
-                    onClick={() => select(modal, true, true)}
-                  >
-                    ここまでの距離を測る
+                    )
+                  })}
+                  <button className="primary" onClick={() => select(modal, false, false)}>
+                    起点にする
                   </button>
-                )}
-              </>
-            )
-          )}
-        </article>
+                  {modal !== origin && (
+                    <button
+                      className="secondary"
+                      id="measure"
+                      onClick={() => select(modal, true, true)}
+                    >
+                      ここまでの距離を測る
+                    </button>
+                  )}
+                </>
+              )
+            )}
+          </article>
+        )}
       </dialog>
     </>
   )

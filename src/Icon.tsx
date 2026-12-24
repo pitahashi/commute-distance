@@ -54,6 +54,7 @@ export const icons = {
     'M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z',
     'M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5',
   ], // route
+  search: ['M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0', 'M21 21l-6 -6'], // search
   x: ['M18 6l-12 12', 'M6 6l12 12'], // x
   arrow: ['M9 6l6 6l-6 6'], // chevron-right
   pin: [

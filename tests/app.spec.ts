@@ -221,3 +221,21 @@ test.describe('touch', () => {
     await page.screenshot({ path: info.outputPath('pair.png') })
   })
 })
+
+test('national overview keeps distant stations visible on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await openMap(page)
+  await page.goto('/#from=000001&mode=pair&to=010138')
+  await expect(page.locator('.destination-pin')).toHaveText('那覇空港駅')
+  await expect(page.locator('.origin-pin')).toHaveText('稚内駅')
+  const map = await page.locator('#basemap').boundingBox()
+  if (!map) throw new Error('Missing map')
+  for (const pin of ['.origin-pin', '.destination-pin']) {
+    const box = await page.locator(pin).boundingBox()
+    if (!box) throw new Error('Missing station')
+    expect(box.y).toBeGreaterThanOrEqual(map.y)
+    expect(box.y + box.height).toBeLessThan(map.y + map.height)
+    expect(box.x).toBeGreaterThanOrEqual(map.x)
+    expect(box.x + box.width).toBeLessThan(map.x + map.width)
+  }
+})

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { LngLat } from 'maplibre-gl'
+import { japanCamera } from '../src/japan.ts'
 import { departures, midpoint, type Train } from './update-data.ts'
 import rail from '../src/rail.json' with { type: 'json' }
 import readings from '../src/readings.json' with { type: 'json' }
@@ -76,4 +78,18 @@ test('platform center accounts for uneven spacing', () => {
     [134, 35],
   ])
   assert.ok(Math.abs(lon - 132) < 1e-10 && Math.abs(lat - 35) < 1e-10)
+})
+
+test('the Japan view covers every station and limits panning and zooming out', () => {
+  const constrain = japanCamera(390, 606)
+  for (const { lon, lat, name } of rail.stations) {
+    const point = new LngLat(lon, lat)
+    assert.deepEqual(constrain(point, 12).center, point, name)
+  }
+  for (const point of [new LngLat(129.07, 35.18), new LngLat(121.56, 25), new LngLat(142, 47)]) {
+    assert.notDeepEqual(constrain(point, 12).center, point)
+  }
+  const overview = constrain(new LngLat(0, 0), 0)
+  assert.ok(overview.zoom > 3)
+  assert.deepEqual(overview, constrain(new LngLat(170, 70), -1))
 })

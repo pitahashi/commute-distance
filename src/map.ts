@@ -10,12 +10,14 @@ import {
 import type { FeatureCollection, Feature, LineString, Polygon, Point } from 'geojson'
 import { stations, type Station } from './stations'
 import { icons } from './Icon'
+import { japanCamera, outsideJapan } from './japan'
 import { distance, rad, earthKm, type Search } from './search'
 
 export type Layers = { rails: boolean; names: boolean; places: boolean }
 type Coordinate = [number, number]
 const point = (s: Station): Coordinate => [s.lon, s.lat]
 const green = '#008867'
+const water = '#c7e2f2'
 
 // Sample a spherical circle in geographic coordinates before Mercator projection.
 function boundary(s: Station, km: number, bearing: number): Coordinate {
@@ -47,6 +49,8 @@ function localize(style: StyleSpecification) {
     (layer) => !layer.id.includes('shield') && layer.id !== 'poi_transit',
   )
   for (const layer of style.layers) {
+    if (layer.type === 'fill' && layer.id === 'water' && layer.paint)
+      layer.paint['fill-color'] = water
     if (layer.type === 'line' && layer['source-layer'] === 'transportation' && layer.paint) {
       if (layer.id.endsWith('_rail')) {
         layer.paint['line-color'] = '#657787'
@@ -57,6 +61,9 @@ function localize(style: StyleSpecification) {
       }
     }
     if (layer.type !== 'symbol' || !layer.layout?.['text-field']) continue
+    // Liberty also marks cities and towns with circles at low zoom.
+    if (layer['source-layer'] === 'water_name') layer.minzoom = Math.max(8, layer.minzoom ?? 0)
+    if (layer.id.startsWith('label_')) delete layer.layout['icon-image']
     if (JSON.stringify(layer.layout['text-field']).includes('name:nonlatin')) {
       layer.layout['text-field'] = [
         'coalesce',
@@ -106,7 +113,8 @@ export function createMap(
     transformStyle: (_previous, style) => localize(style),
     center: point(state.origin),
     zoom: 12,
-    minZoom: 3,
+    transformConstrain: japanCamera(container.clientWidth, container.clientHeight),
+    minZoom: 1,
     maxZoom: 18,
     dragRotate: false,
     touchPitch: false,
@@ -141,6 +149,7 @@ export function createMap(
   })
   handle.on('dragend', () => {
     dragging = false
+    spaceMarkers()
     handle.setLngLat(boundary(state.origin, state.radius, Math.PI / 2))
   })
 
@@ -206,6 +215,19 @@ export function createMap(
     active = next
   }
 
+  function spaceMarkers() {
+    if (state.pair) {
+      label.hidden = false
+      return
+    }
+    const center = map.project(point(state.origin))
+    const edge = map.project(boundary(state.origin, state.radius, Math.PI / 2))
+    const pixels = center.dist(edge)
+    knob.hidden = !dragging && pixels < 50
+    label.hidden = pixels < 125
+  }
+  map.on('zoom', spaceMarkers)
+
   function draw() {
     const { origin: s, destination: d, pair, radius } = state
     const features: Feature<LineString | Polygon>[] = []
@@ -237,6 +259,7 @@ export function createMap(
       caption.setLngLat([(s.lon + end[0]) / 2, (s.lat + end[1]) / 2])
       if (!label.isConnected) caption.addTo(map)
     } else caption.remove()
+    spaceMarkers()
     if (ready) {
       void map.getSource<GeoJSONSource>('range')!.setData({ type: 'FeatureCollection', features })
       highlight()
@@ -250,7 +273,8 @@ export function createMap(
       map.setLayoutProperty(id, 'visibility', layers.rails ? 'visible' : 'none')
     for (const id of placeIds)
       map.setLayoutProperty(id, 'visibility', layers.places ? 'visible' : 'none')
-    map.setLayoutProperty('station-names', 'visibility', layers.names ? 'visible' : 'none')
+    for (const id of ['station-names', 'station-dots'])
+      map.setLayoutProperty(id, 'visibility', layers.names ? 'visible' : 'none')
   }
   map.on('error', (e) => {
     console.error('MapLibre:', e.error.message)
@@ -261,6 +285,18 @@ export function createMap(
       if (layer.id.includes('rail')) railIds.push(layer.id)
       if (layer.type === 'symbol') placeIds.push(layer.id)
     }
+    // Cover the basemap only. Distance lines and search results stay above the mask.
+    map.addSource('outside-japan', {
+      type: 'geojson',
+      data: { type: 'Feature', properties: {}, geometry: outsideJapan },
+      tolerance: 0,
+    })
+    map.addLayer({
+      id: 'outside-japan',
+      type: 'fill',
+      source: 'outside-japan',
+      paint: { 'fill-color': water, 'fill-antialias': false },
+    })
     map.addSource('range', {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
@@ -292,31 +328,26 @@ export function createMap(
       id: 'station-dots',
       type: 'circle',
       source: 'stations',
-      minzoom: 8,
+      minzoom: 14,
       paint: {
-        'circle-color': 'white',
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 12, 3.5, 15, 5],
-        'circle-stroke-width': 1.8,
-        'circle-stroke-color': [
-          'case',
-          ['boolean', ['feature-state', 'active'], false],
-          green,
-          '#657787',
-        ],
+        'circle-stroke-color': 'white',
+        'circle-radius': 3.5,
+        'circle-stroke-width': 1,
+        'circle-color': ['case', ['boolean', ['feature-state', 'active'], false], green, '#657787'],
       },
     })
     map.addLayer({
       id: 'station-names',
       type: 'symbol',
       source: 'stations',
-      minzoom: 9,
+      minzoom: 11,
       layout: {
         'text-field': ['get', 'name'],
         'symbol-sort-key': ['get', 'rank'],
         'text-font': ['Noto Sans Bold'],
-        'text-padding': 7,
+        'text-padding': 12,
         'text-anchor': 'bottom',
-        'text-offset': [0, -0.55],
+        'text-offset': ['step', ['zoom'], ['literal', [0, 0.5]], 14, ['literal', [0, -0.55]]],
         'text-size': ['interpolate', ['linear'], ['zoom'], 9, 11, 13, 14, 16, 16],
       },
       paint: {
@@ -347,7 +378,10 @@ export function createMap(
     const station = stations.get(hits[0]?.properties.code)
     if (station) onStation(station)
   })
-  map.on('resize', fit)
+  map.on('resize', () => {
+    map.setTransformConstrain(japanCamera(container.clientWidth, container.clientHeight))
+    fit()
+  })
   fit()
   draw()
   return {

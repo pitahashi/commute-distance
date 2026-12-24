@@ -837,7 +837,7 @@ article input {
     0 2px white,
     0 0 4px white;
 }
-.radius-handle {
+.radius-handle:not([hidden]) {
   width: 42px;
   height: 42px;
   display: grid;

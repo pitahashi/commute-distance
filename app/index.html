@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通勤ディスタンス</title>
+<link rel="stylesheet" href="style.css">
+<header>
+  <div id="logo" data-i="train"></div><h1>通勤ディスタンス</h1>
+  <button id="help" data-i="help"><span>使い方</span></button>
+  <button id="share" data-i="share"><span>条件を共有</span></button>
+</header>
+<main>
+  <section id="map" aria-label="駅の概略地図">
+    <canvas></canvas>
+    <button id="expand" data-i="expand" aria-pressed="false" aria-label="地図を広げる"></button>
+    <button id="layers" data-i="layers" aria-label="地図表示"></button>
+    <div id="options" hidden>
+      <label><input type="checkbox" checked id="rails">鉄道路線</label>
+      <label><input type="checkbox" checked id="names">駅名</label>
+      <label><input type="checkbox" checked id="places">地名・公園名</label>
+    </div>
+    <div id="tools">
+      <button id="center" aria-label="検索範囲に戻る" data-i="target"></button>
+      <div><button id="plus" aria-label="拡大" data-i="plus"></button><button id="minus" aria-label="縮小" data-i="minus"></button></div>
+    </div>
+    <div id="scale"></div><small>首都圏概略図・サンプル</small>
+  </section>
+  <aside>
+    <nav><button data-i="radius" class="active" id="rangeTab">範囲検索</button><button data-i="route" id="pairTab">駅間距離</button></nav>
+    <div id="form">
+      <div class="field"><label for="origin">起点駅</label>
+        <div class="entry"><i data-i="train"></i><input id="origin" autocomplete="off" placeholder="駅名を入力"><button data-i="x" aria-label="起点駅をクリア"></button></div>
+        <div class="suggest" hidden></div>
+      </div>
+      <div id="radius">
+        <div class="row"><label for="slider">半径</label><div><b id="km">5</b> km</div></div>
+        <input type="range" min="0.5" max="20" step=".5" value="5" id="slider">
+        <div id="presets"></div>
+      </div>
+      <div id="destinationField" class="field" hidden><label for="destination">到着駅</label>
+        <button id="swap" data-i="swap" aria-label="駅を入れ替える"></button>
+        <div class="entry"><i data-i="pin"></i><input id="destination" autocomplete="off" placeholder="駅名を入力、または地図から選択"><button data-i="x" aria-label="到着駅をクリア"></button></div>
+        <div class="suggest" hidden></div>
+      </div>
+    </div>
+    <button id="sheet" aria-expanded="false"><span></span><i data-i="arrow"></i></button>
+    <div id="results"><div class="row"><h2>範囲内の駅 <span id="count"></span></h2>
+      <label class="switch">始発駅のみ<input type="checkbox" id="starts"><i></i></label>
+    </div><div id="list"></div></div>
+    <div id="pair" hidden></div>
+    <button id="notice">駅・路線・始発情報はサンプルです</button>
+  </aside>
+</main>
+<dialog><button id="close" aria-label="閉じる" data-i="x"></button><article></article></dialog>
+<div id="toast" hidden></div>
+<script src="stations.js"></script><script src="map.js"></script><script src="app.js"></script>
+</html>

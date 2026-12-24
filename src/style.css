@@ -380,7 +380,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 5px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .lines i {
   width: 9px;
@@ -896,4 +896,29 @@ article input {
     font-size: 10px;
     line-height: 18px;
   }
+}
+.suggest button {
+  text-align: left;
+  font-size: 14px;
+}
+.suggest small {
+  display: block;
+  color: #586b7a;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.suggest svg,
+.lines i,
+.info .unknown,
+.info .badge {
+  flex-shrink: 0;
+}
+.service {
+  border-bottom: 1px solid var(--border);
+}
+.service p {
+  margin: 0 0 8px 14px;
+}
+article a {
+  color: var(--green);
 }

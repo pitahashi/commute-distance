@@ -1,13 +1,6 @@
 import { useState, useRef } from 'react'
-import { stations, type Station } from './stations'
+import { suggestions, type Station } from './stations'
 import { Icon } from './Icon'
-
-const normalize = (t: string) =>
-  t
-    .trim()
-    .replace(/駅$/, '')
-    .replace(/[ケヶ]/g, 'が')
-    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96))
 
 type Props = {
   station: Station | null
@@ -22,17 +15,7 @@ export function StationField({ station, select, destination }: Props) {
   const menu = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState<string | null>(null)
   const [index, setIndex] = useState(0)
-  const q = normalize(query ?? '')
-  const matches =
-    query === null
-      ? []
-      : [...stations.values()]
-          .filter(
-            (s) =>
-              s !== destination?.exclude && (normalize(s.name).includes(q) || s.kana.includes(q)),
-          )
-          .sort((a, b) => Number(normalize(b.name) === q) - Number(normalize(a.name) === q))
-          .slice(0, 60)
+  const matches = query === null ? [] : suggestions(query, destination?.exclude)
   function edit(text: string) {
     setQuery(text)
     setIndex(0)
@@ -65,7 +48,7 @@ export function StationField({ station, select, destination }: Props) {
           autoComplete="off"
           maxLength={60}
           placeholder={destination ? '駅名を入力、または地図から選択' : '駅名を入力'}
-          value={query ?? (station ? station.name + '駅' : '')}
+          value={query ?? station?.label ?? ''}
           onFocus={(e) => {
             e.target.select()
             edit(e.target.value)
@@ -106,13 +89,19 @@ export function StationField({ station, select, destination }: Props) {
         {matches.length ? (
           matches.map((s, i) => (
             <button
-              key={s.name}
+              key={s.id}
               tabIndex={-1}
               className={i === index ? 'focus' : ''}
               onClick={() => choose(s)}
             >
               <Icon name="train" />
-              {s.name}駅
+              <span>
+                {s.label}
+                <small>
+                  {s.lines[0].operator} · {s.lines[0].name}
+                  {s.lines.length > 1 && ' ほか' + (s.lines.length - 1) + '路線'}
+                </small>
+              </span>
             </button>
           ))
         ) : (

@@ -11,7 +11,8 @@
     "build": "upwind build",
     "preview": "upwind preview",
     "typecheck": "tsc --noEmit",
-    "check": "upwind preview --check"
+    "check": "upwind preview --check",
+    "data:update": "python3 scripts/update_data.py"
   },
   "dependencies": {
     "maplibre-gl": "6.23.1",

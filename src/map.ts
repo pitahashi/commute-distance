@@ -29,25 +29,16 @@ function boundary(s: Station, km: number, bearing: number): Coordinate {
   return [s.lon + dl / rad, b / rad]
 }
 
-function stationData({
-  origin,
-  destination,
-  pair,
-  starts,
-  radius,
-}: Search): FeatureCollection<Point> {
-  const features: Feature<Point>[] = []
-  for (const station of stations.values()) {
-    if (station === origin || (pair && station === destination)) continue
-    const active =
-      !pair && distance(station, origin) <= radius && (!starts || station.starts.length > 0)
-    features.push({
+function stationData(): FeatureCollection<Point> {
+  return {
+    type: 'FeatureCollection',
+    features: Array.from(stations.values(), (s) => ({
       type: 'Feature',
-      geometry: { type: 'Point', coordinates: point(station) },
-      properties: { name: station.name, rank: -station.lines.length, active },
-    })
+      id: Number(s.id),
+      geometry: { type: 'Point', coordinates: point(s) },
+      properties: { code: s.id, name: s.name, rank: -s.lines.length },
+    })),
   }
-  return { type: 'FeatureCollection', features }
 }
 
 function localize(style: StyleSpecification) {
@@ -175,9 +166,44 @@ export function createMap(
   }
 
   function placePin(pin: Marker, station: Station) {
-    pin.getElement().querySelector('span')!.textContent = station.name + '駅'
+    pin.getElement().querySelector('span')!.textContent = station.label
     pin.setLngLat(point(station))
     if (!pin.getElement().isConnected) pin.addTo(map)
+  }
+
+  // Keep the nationwide GeoJSON source static while dragging the radius.
+  let active = new Set<number>()
+  let hidden = ''
+  function highlight() {
+    const { origin, destination, pair, radius, starts } = state
+    const end = pair ? (destination?.id ?? '') : ''
+    if (hidden !== origin.id + end) {
+      hidden = origin.id + end
+      for (const layer of ['station-dots', 'station-names']) {
+        map.setFilter(layer, [
+          'all',
+          ['!=', ['get', 'code'], origin.id],
+          ['!=', ['get', 'code'], end],
+        ])
+      }
+    }
+    const next = new Set<number>()
+    if (!pair)
+      for (const station of stations.values()) {
+        if (
+          station === origin ||
+          (starts && !station.hasStarts) ||
+          Math.abs(station.lat - origin.lat) > radius / 110 ||
+          distance(station, origin) > radius
+        )
+          continue
+        const id = Number(station.id)
+        next.add(id)
+        if (!active.has(id)) map.setFeatureState({ source: 'stations', id }, { active: true })
+      }
+    for (const id of active)
+      if (!next.has(id)) map.removeFeatureState({ source: 'stations', id }, 'active')
+    active = next
   }
 
   function draw() {
@@ -213,7 +239,7 @@ export function createMap(
     } else caption.remove()
     if (ready) {
       void map.getSource<GeoJSONSource>('range')!.setData({ type: 'FeatureCollection', features })
-      void map.getSource<GeoJSONSource>('stations')!.setData(stationData(state))
+      highlight()
     }
   }
 
@@ -261,7 +287,7 @@ export function createMap(
       filter: ['==', ['geometry-type'], 'LineString'],
       paint: { 'line-color': green, 'line-width': 2.5, 'line-dasharray': [3, 2] },
     })
-    map.addSource('stations', { type: 'geojson', data: stationData(state) })
+    map.addSource('stations', { type: 'geojson', data: stationData() })
     map.addLayer({
       id: 'station-dots',
       type: 'circle',
@@ -271,7 +297,12 @@ export function createMap(
         'circle-color': 'white',
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 12, 3.5, 15, 5],
         'circle-stroke-width': 1.8,
-        'circle-stroke-color': ['case', ['get', 'active'], green, '#657787'],
+        'circle-stroke-color': [
+          'case',
+          ['boolean', ['feature-state', 'active'], false],
+          green,
+          '#657787',
+        ],
       },
     })
     map.addLayer({
@@ -289,7 +320,12 @@ export function createMap(
         'text-size': ['interpolate', ['linear'], ['zoom'], 9, 11, 13, 14, 16, 16],
       },
       paint: {
-        'text-color': ['case', ['get', 'active'], '#064e3b', '#394b5f'],
+        'text-color': [
+          'case',
+          ['boolean', ['feature-state', 'active'], false],
+          '#064e3b',
+          '#394b5f',
+        ],
         'text-halo-color': 'white',
         'text-halo-width': 2,
       },
@@ -308,7 +344,7 @@ export function createMap(
       ],
       { layers: ['station-dots', 'station-names'] },
     )
-    const station = stations.get(hits[0]?.properties.name)
+    const station = stations.get(hits[0]?.properties.code)
     if (station) onStation(station)
   })
   map.on('resize', fit)

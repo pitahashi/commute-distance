@@ -50,7 +50,7 @@ with sync_playwright() as pw:
  p.screenshot(path='open.png')
  p.tap('#sheet')
  p.tap('#expand')
- assert p.locator('canvas').bounding_box()['height']==844
+ expect(p.locator('canvas')).to_have_css('height', '844px')
  p.screenshot(path='wide.png')
  p.tap('#expand')
  p.tap('#pairTab')

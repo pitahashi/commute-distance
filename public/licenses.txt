@@ -252,3 +252,14 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+鉄道データ（CC BY 4.0）
+https://creativecommons.org/licenses/by/4.0/deed.ja
+
+このアプリは以下のデータを加工して使用しています。
+国土交通省「国土数値情報（鉄道）2025年度版」から駅の代表点と路線を集約
+https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html
+東京都交通局「列車時刻表」「路線系統情報」から当駅始発の列車本数を集計
+公共交通オープンデータセンター（ODPT）より取得
+https://ckan.odpt.org/dataset/r_train_timetable-toei
+https://ckan.odpt.org/dataset/r_route-toei

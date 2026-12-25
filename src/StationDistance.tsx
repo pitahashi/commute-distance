@@ -107,7 +107,7 @@ export default function StationDistance() {
           <Icon name="train" />
         </div>
         <h1>通勤ディスタンス</h1>
-        <a href="/faq/" target="_blank" rel="noopener" aria-label="よくある質問（新しいタブ）">
+        <a href="/faq/" aria-label="FAQ（よくある質問）">
           FAQ
         </a>
         <button id="sources" onClick={() => setModal('sources')}>

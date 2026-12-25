@@ -286,6 +286,18 @@ test('national overview keeps distant stations visible on a small phone', async 
   }
 })
 
+test('FAQ opens in the same tab and Back returns to the map', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openMap(page)
+  await page.getByRole('link', { name: /よくある質問/ }).click()
+  await expect(page).toHaveURL('/faq/')
+  await expect(page.getByRole('heading', { name: 'よくある質問' })).toBeVisible()
+  expect(context.pages()).toHaveLength(1)
+  await page.goBack()
+  await expect(page).toHaveURL('/')
+  await expect(page.locator('.origin-pin')).toBeVisible()
+})
+
 test.describe('search discovery without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 660 } })
 

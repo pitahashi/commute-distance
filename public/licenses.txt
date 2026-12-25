@@ -263,3 +263,9 @@ https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html
 公共交通オープンデータセンター（ODPT）より取得
 https://ckan.odpt.org/dataset/r_train_timetable-toei
 https://ckan.odpt.org/dataset/r_route-toei
+
+地図（プレビュー画像 map.jpg を含む）
+OpenFreeMap https://openfreemap.org/
+© OpenMapTiles https://openmaptiles.org/
+地図データ © OpenStreetMap contributors（ODbL）
+https://www.openstreetmap.org/copyright

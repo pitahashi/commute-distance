@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://commute-distance.arkor.app/sitemap.xml

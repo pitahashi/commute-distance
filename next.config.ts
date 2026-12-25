@@ -12,6 +12,7 @@ copyFileSync(
 const config: NextConfig = {
   adapterPath: require.resolve('@stayingupwind/adapter'),
   output: 'export',
+  trailingSlash: true,
   // Keep the Pages bootstrap in external chunks for script-src 'self'.
   experimental: { turbopackSharedRuntime: false },
   reactStrictMode: true,

@@ -73,7 +73,7 @@ test('OpenFreeMap tiles, attribution and system fonts', async ({ page }, info) =
   await expect(page.locator('.map-error')).toHaveCount(0)
   await expect(page.locator('#logo svg path').first()).toBeAttached()
   await expect(page.locator('#share')).toHaveCount(0)
-  await expect(page).toHaveTitle('通勤ディスタンス')
+  await expect(page).toHaveTitle(/駅間の直線距離.*通勤ディスタンス$/)
   await expect(page.locator('h1')).toHaveText('通勤ディスタンス')
   for (const selector of ['h1', '#origin', '.origin-pin span', '#pair .lines']) {
     await expect(page.locator(selector).first()).toHaveCSS('font-family', /^system-ui/)
@@ -284,4 +284,48 @@ test('national overview keeps distant stations visible on a small phone', async 
     expect(box.x).toBeGreaterThanOrEqual(map.x)
     expect(box.x + box.width).toBeLessThan(map.x + map.width)
   }
+})
+
+test.describe('search discovery without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 660 } })
+
+  test('crawler files, canonical links and visible FAQ answers agree', async ({ page, request }) => {
+    const home = 'https://commute-distance.arkor.app/'
+    const robots = await request.get('/robots.txt')
+    expect(robots.ok()).toBeTruthy()
+    expect(await robots.text()).toContain('Sitemap: ' + home + 'sitemap.xml')
+    const sitemap = await request.get('/sitemap.xml')
+    expect(sitemap.ok()).toBeTruthy()
+    const xml = await sitemap.text()
+    const image = await request.get('/map.jpg')
+    expect(image.headers()['content-type']).toContain('image/jpeg')
+
+    for (const path of ['', 'faq/']) {
+      const url = home + path
+      expect(xml).toContain('<loc>' + url + '</loc>')
+      const response = await page.goto('/' + path)
+      expect(response?.status()).toBe(200)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url)
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /駅/)
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', home + 'map.jpg')
+      expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(320)
+      const json = await page.locator('script[type="application/ld+json"]').textContent()
+      const [site, entity] = JSON.parse(json!)['@graph']
+      expect(site['@type']).toBe('WebSite')
+      expect(entity.url).toBe(url)
+      if (!path) {
+        expect(entity['@type']).toBe('WebApplication')
+        await expect(page.locator('header a')).toHaveAttribute('href', '/faq/')
+      } else {
+        expect(entity['@type']).toBe('FAQPage')
+        const sections = page.locator('main section')
+        await expect(sections).toHaveCount(entity.mainEntity.length)
+        await expect(page.locator('main')).toContainText('約6.12km')
+        for (const [i, question] of entity.mainEntity.entries()) {
+          await expect(sections.nth(i).locator('h2')).toHaveText(question.name)
+          await expect(sections.nth(i).locator('p')).toHaveText(question.acceptedAnswer.text)
+        }
+      }
+    }
+  })
 })

@@ -87,6 +87,7 @@ h1 {
   letter-spacing: 0.02em;
   margin: 0 auto 0 0;
 }
+header a,
 header button,
 .primary,
 .secondary {
@@ -94,6 +95,14 @@ header button,
   border-radius: 3px;
   line-height: 20px;
 }
+header a {
+  font-weight: 600;
+  text-decoration: none;
+}
+header a:hover {
+  text-decoration: underline;
+}
+header a,
 #sources {
   color: #485660;
 }
@@ -594,6 +603,7 @@ article .lines {
     gap: 8px;
     height: 48px;
   }
+  header a,
   header button {
     padding: 10px;
   }
@@ -916,4 +926,45 @@ dialog:has(.picker) {
 }
 article a {
   color: var(--green);
+}
+
+body:has(.faq) {
+  overflow: auto;
+}
+main.faq {
+  display: block;
+  height: auto;
+  max-width: 720px;
+  margin: auto;
+  padding: clamp(24px, 6vw, 64px) 20px;
+  font-size: 16px;
+  line-height: 1.85;
+}
+.faq a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+.faq h1 {
+  margin: 24px 0 12px;
+  font-size: 28px;
+}
+.faq section,
+.faq footer {
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.faq h2 {
+  font-size: 18px;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.faq p {
+  margin: 0;
+}
+.faq footer {
+  font-size: 14px;
+  color: var(--gray);
+}
+.faq footer p {
+  margin-bottom: 12px;
 }
